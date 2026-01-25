@@ -575,7 +575,11 @@ def contour_slices(
     width_x = width_x or nbx
 
     if not sum_frames:
-        slice_position = slice_position or (int(nbz // 2), int(nby // 2), int(nbx // 2))
+        slice_position = slice_position or (
+            int(nbz // 2),
+            int(nby // 2),
+            int(nbx // 2),
+        )
         valid.valid_container(
             obj=slice_position,
             container_types=(tuple, list),
@@ -954,7 +958,11 @@ def define_labels(reciprocal_space, is_orthogonal, sum_frames, labels=None):
                     " sum along Q$_y$",
                 )
             else:
-                slice_names = (" slice in Q$_x$", " slice in Q$_z$", " slice in Q$_y$")
+                slice_names = (
+                    " slice in Q$_x$",
+                    " slice in Q$_z$",
+                    " slice in Q$_y$",
+                )
             ver_labels = (
                 labels[0] + r" Q$_z$",
                 labels[0] + r" Q$_x$",
@@ -1070,7 +1078,9 @@ def imshow_plot(
     # load kwargs #
     ###############
     valid.valid_kwargs(
-        kwargs=kwargs, allowed_kwargs={"invert_y"}, name="graph_utils.imshow_plot"
+        kwargs=kwargs,
+        allowed_kwargs={"invert_y"},
+        name="graph_utils.imshow_plot",
     )
     invert_y = kwargs.get("invert_y")
 
@@ -1453,7 +1463,9 @@ def multislices_plot(
     # load kwargs #
     ###############
     valid.valid_kwargs(
-        kwargs=kwargs, allowed_kwargs={"invert_y"}, name="graph_utils.multislices_plot"
+        kwargs=kwargs,
+        allowed_kwargs={"invert_y"},
+        name="graph_utils.multislices_plot",
     )
     invert_y = kwargs.get("invert_y")
 
@@ -1501,7 +1513,11 @@ def multislices_plot(
         sum_frames = False
 
     if not sum_frames:
-        slice_position = slice_position or (int(nbz // 2), int(nby // 2), int(nbx // 2))
+        slice_position = slice_position or (
+            int(nbz // 2),
+            int(nby // 2),
+            int(nbx // 2),
+        )
         valid.valid_container(
             obj=slice_position,
             container_types=(tuple, list),
@@ -1591,7 +1607,10 @@ def multislices_plot(
             except ValueError:
                 max_value[0] = 1
         plt0 = ax0.imshow(
-            np.log10(abs(temp_array)), vmin=min_value[0], vmax=max_value[0], cmap=cmap
+            np.log10(abs(temp_array)),
+            vmin=min_value[0],
+            vmax=max_value[0],
+            cmap=cmap,
         )
 
     ax0.set_xlabel(hor_labels[0])
@@ -1654,7 +1673,10 @@ def multislices_plot(
             except ValueError:
                 max_value[1] = 1
         plt1 = ax1.imshow(
-            np.log10(abs(temp_array)), vmin=min_value[1], vmax=max_value[1], cmap=cmap
+            np.log10(abs(temp_array)),
+            vmin=min_value[1],
+            vmax=max_value[1],
+            cmap=cmap,
         )
 
     ax1.set_xlabel(hor_labels[1])
@@ -1715,7 +1737,10 @@ def multislices_plot(
             except ValueError:
                 max_value[2] = 1
         plt2 = ax2.imshow(
-            np.log10(abs(temp_array)), vmin=min_value[2], vmax=max_value[2], cmap=cmap
+            np.log10(abs(temp_array)),
+            vmin=min_value[2],
+            vmax=max_value[2],
+            cmap=cmap,
         )
 
     ax2.set_xlabel(hor_labels[2])
@@ -1753,7 +1778,10 @@ def multislices_plot(
 
 
 def plot_3dmesh(
-    vertices, faces, data_shape, title="Mesh - z axis flipped because of CXI convention"
+    vertices,
+    faces,
+    data_shape,
+    title="Mesh - z axis flipped because of CXI convention",
 ):
     """
     Plot a 3D mesh defined by its vertices and faces.
@@ -1921,12 +1949,20 @@ def savefig(
     if isinstance(top, bool):
         top = (top,) * nb_axes
     valid.valid_container(
-        top, container_types=(tuple, list), item_types=bool, length=nb_axes, name=fname
+        top,
+        container_types=(tuple, list),
+        item_types=bool,
+        length=nb_axes,
+        name=fname,
     )
     if isinstance(left, bool):
         left = (left,) * nb_axes
     valid.valid_container(
-        left, container_types=(tuple, list), item_types=bool, length=nb_axes, name=fname
+        left,
+        container_types=(tuple, list),
+        item_types=bool,
+        length=nb_axes,
+        name=fname,
     )
     if isinstance(right, bool):
         right = (right,) * nb_axes
@@ -2170,7 +2206,9 @@ def save_to_vti(
         first_array = tuple_array[0]
         is_amp = False
 
-    first_arr = np.flip(np.transpose(np.flip(first_array, 2)),axis=0).reshape(first_array.size)
+    first_arr = np.flip(np.transpose(np.flip(first_array, 2)), axis=0).reshape(
+        first_array.size
+    )
     first_arr = numpy_support.numpy_to_vtk(first_arr)
     pd = image_data.GetPointData()
     pd.SetScalars(first_arr)
@@ -2185,7 +2223,9 @@ def save_to_vti(
                 0  # use the thresholded amplitude as a support
             )
             # in order to save disk space
-        temp_array = np.flip(np.transpose(np.flip(temp_array, 2)),axis=0).reshape(temp_array.size)
+        temp_array = np.flip(np.transpose(np.flip(temp_array, 2)), axis=0).reshape(
+            temp_array.size
+        )
         temp_array = numpy_support.numpy_to_vtk(temp_array)
         pd.AddArray(temp_array)
         pd.GetArray(counter).SetName(tuple_fieldnames[idx])
@@ -2236,7 +2276,11 @@ def scatter_plot(array, labels, markersize=4, markercolor="b", title=""):
     elif ndim == 3:
         ax = plt.subplot(111, projection="3d")
         ax.scatter(
-            array[:, 0], array[:, 1], array[:, 2], s=markersize, color=markercolor
+            array[:, 0],
+            array[:, 1],
+            array[:, 2],
+            s=markersize,
+            color=markercolor,
         )
         plt.title(title)
         ax.set_xlabel(
@@ -2316,7 +2360,10 @@ def scatter_plot_overlaid(arrays, markersizes, markercolors, labels, title=""):
 
         if ndim == 2:
             ax.scatter(
-                array[:, 0], array[:, 1], s=markersizes[idx], color=markercolors[idx]
+                array[:, 0],
+                array[:, 1],
+                s=markersizes[idx],
+                color=markercolors[idx],
             )
         else:  # 3D
             ax.scatter(
@@ -2924,7 +2971,14 @@ def update_aliens_combined(
         stop_masking = True
 
     else:
-        return updated_data, updated_mask, width, vmax, frame_index, stop_masking
+        return (
+            updated_data,
+            updated_mask,
+            width,
+            vmax,
+            frame_index,
+            stop_masking,
+        )
 
     axes[0].cla()
     axes[1].cla()
@@ -3120,7 +3174,15 @@ def update_aliens_2d(
 
 
 def update_background(
-    key, distances, data, figure, flag_pause, xy, scale="log", xlim=None, ylim=None
+    key,
+    distances,
+    data,
+    figure,
+    flag_pause,
+    xy,
+    scale="log",
+    xlim=None,
+    ylim=None,
 ):
     """
     Define the background for a 1D reciprocal space dataset.
@@ -3445,7 +3507,15 @@ def update_mask(
         stop_masking = True
 
     else:
-        return updated_data, updated_mask, flag_pause, xy, width, vmax, stop_masking
+        return (
+            updated_data,
+            updated_mask,
+            flag_pause,
+            xy,
+            width,
+            vmax,
+            stop_masking,
+        )
 
     array = updated_data.sum(axis=dim)  # updated_data is not modified
     array[updated_mask == 1] = masked_color
@@ -3464,7 +3534,15 @@ def update_mask(
     )
     plt.draw()
 
-    return updated_data, updated_mask, flag_pause, xy, width, vmax, stop_masking
+    return (
+        updated_data,
+        updated_mask,
+        flag_pause,
+        xy,
+        width,
+        vmax,
+        stop_masking,
+    )
 
 
 def update_mask_combined(
@@ -4024,7 +4102,15 @@ def update_mask_2d(
         stop_masking = True
 
     else:
-        return updated_data, updated_mask, flag_pause, xy, width, vmax, stop_masking
+        return (
+            updated_data,
+            updated_mask,
+            flag_pause,
+            xy,
+            width,
+            vmax,
+            stop_masking,
+        )
 
     axs.cla()
     axs.imshow(np.log10(abs(updated_data)), vmin=vmin, vmax=vmax)
@@ -4040,4 +4126,12 @@ def update_mask_2d(
     )
     plt.draw()
 
-    return updated_data, updated_mask, flag_pause, xy, width, vmax, stop_masking
+    return (
+        updated_data,
+        updated_mask,
+        flag_pause,
+        xy,
+        width,
+        vmax,
+        stop_masking,
+    )
