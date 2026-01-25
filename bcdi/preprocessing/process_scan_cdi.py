@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import scipy.signal  # for medfilt2d
 from scipy.io import savemat
-from scipy.ndimage.measurements import center_of_mass
+from scipy.ndimage import center_of_mass
 
 import bcdi.graph.graph_utils as gu
 import bcdi.preprocessing.cdi_utils as cdi

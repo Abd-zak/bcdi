@@ -47,7 +47,7 @@ source = "init"
 [tool.poetry.dependencies]
 python = ">=3.9, <3.12"
 wheel = "0.42.0"
-xrayutilities = ">=1.7.3"
+xrayutilities = ">=1.7.4"
 vtk = "9.3.0"
 h5py = "3.10.0"
 colorcet = "3.0.1"

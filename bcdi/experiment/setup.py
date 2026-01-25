@@ -46,10 +46,11 @@ def get_mean_tilt(
         return angles
     if isinstance(angles, list):
         angles = np.asarray(angles)
-    if isinstance(angles, (float, int)) or (
-        isinstance(angles, np.ndarray) and angles.size == 1
-    ):
+    if isinstance(angles, (float, int)):
         return float(angles)
+    if isinstance(angles, np.ndarray) and angles.size == 1:
+        return float(angles.item())
+
     if isinstance(angles, np.ndarray) and angles.size > 1:
         return float(np.mean(angles[1:] - angles[0:-1]))
     raise TypeError(f"tilt_angle should be a ndarray, got {type(angles)}")

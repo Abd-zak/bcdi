@@ -157,7 +157,6 @@ class Facets:
                 options=["x", "y", "z"],
                 value="z",
                 description="Elevated axis",
-                continuous_update=False,
                 style={"description_width": "initial"},
             ),
             facet_id_range=widgets.IntRangeSlider(
