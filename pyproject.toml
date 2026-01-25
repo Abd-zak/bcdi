@@ -45,9 +45,6 @@ bcdi_strain = 'scripts.postprocessing.bcdi_strain:main'
 [tool.poetry-version-plugin]
 source = "init"
 
-[tool.ruff]
-target-version = "py310"
-
 [tool.poetry.dependencies]
 python = ">=3.10,<3.13"
 wheel = "0.42.0"
