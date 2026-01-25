@@ -7,8 +7,8 @@
 """Functions related to the registration and alignement of two arrays."""
 
 import logging
+from collections.abc import Sequence
 from numbers import Complex, Real
-from typing import Sequence, Union
 
 import numpy as np
 from numpy.fft import fftn, fftshift, ifftn, ifftshift
@@ -744,7 +744,7 @@ def get_shift(
     shifted_array: np.ndarray,
     shift_method: str = "modulus",
     precision: int = 1000,
-    support_threshold: Union[None, float] = None,
+    support_threshold: None | float = None,
     verbose: bool = True,
     **kwargs,
 ) -> Sequence[float]:

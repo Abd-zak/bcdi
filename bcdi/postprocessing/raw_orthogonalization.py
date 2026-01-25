@@ -11,7 +11,7 @@ import logging
 from datetime import datetime
 from logging import Logger
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 import h5py
 import numpy as np
@@ -28,8 +28,8 @@ logger = logging.getLogger(__name__)
 
 
 def orthogonalize(
-    scan_idx: int, prm: Dict[str, Any]
-) -> Tuple[Path, Path, Optional[Logger]]:
+    scan_idx: int, prm: dict[str, Any]
+) -> tuple[Path, Path, Logger | None]:
     """
     Run the orthogonalization defined by the configuration parameters for a single scan.
 

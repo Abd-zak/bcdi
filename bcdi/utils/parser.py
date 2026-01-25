@@ -12,7 +12,7 @@ import os
 import pathlib
 from argparse import ArgumentParser
 from functools import partial
-from typing import Any, Dict, List, Optional, Type
+from typing import Any
 
 import yaml
 
@@ -163,7 +163,7 @@ def add_cli_parameters(argument_parser: ArgumentParser) -> ArgumentParser:
     return argument_parser
 
 
-def str_to_list(string: str, item_type: Type) -> List:
+def str_to_list(string: str, item_type: type) -> list:
     """
     Convert a comma-separated string to a list.
 
@@ -193,12 +193,12 @@ class ConfigParser:
     """
 
     def __init__(
-        self, file_path: str, command_line_args: Optional[Dict[str, Any]] = None
+        self, file_path: str, command_line_args: dict[str, Any] | None = None
     ) -> None:
         self.file_path = file_path
         self.command_line_args = command_line_args
         self.raw_config = self._open_file()
-        self.arguments: Optional[Dict] = None
+        self.arguments: dict | None = None
 
     @property
     def command_line_args(self):
@@ -229,7 +229,7 @@ class ConfigParser:
         self._file_path = value
 
     @staticmethod
-    def _check_args(dic: Dict[str, Any]) -> Dict[str, Any]:
+    def _check_args(dic: dict[str, Any]) -> dict[str, Any]:
         """Apply some validation on each parameter."""
         checked_keys = []
         for key, value in dic.items():
@@ -244,7 +244,7 @@ class ConfigParser:
         return {key: dic[key] for key in checked_keys}
 
     @staticmethod
-    def filter_dict(dic: Optional[Dict], filter_value: Any = None) -> Dict:
+    def filter_dict(dic: dict | None, filter_value: Any = None) -> dict:
         """
         Filter out key where the value is None.
 
@@ -256,7 +256,7 @@ class ConfigParser:
             return {k: v for k, v in dic.items() if v is not filter_value}
         return {}
 
-    def load_arguments(self) -> Dict:
+    def load_arguments(self) -> dict:
         """Parse the byte string, eventually override defaults and check parameters."""
         args = yaml.load(self.raw_config, Loader=yaml.SafeLoader)
 

@@ -11,7 +11,7 @@ import tkinter as tk
 from abc import ABC, abstractmethod
 from functools import reduce
 from tkinter import filedialog
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 import h5py
 import numpy as np
@@ -39,7 +39,7 @@ class Analysis(ABC):
     def __init__(
         self,
         scan_index: int,
-        parameters: Dict[str, Any],
+        parameters: dict[str, Any],
         setup: Setup,
         **kwargs,
     ) -> None:
@@ -53,9 +53,9 @@ class Analysis(ABC):
         self.original_shape = self.get_shape_during_phasing(
             self.parameters.get("original_size")
         )
-        self.extent_phase: Optional[float] = None
-        self.q_values: Optional[List[np.ndarray]] = None
-        self.voxel_sizes: Optional[List[float]] = None
+        self.extent_phase: float | None = None
+        self.q_values: list[np.ndarray] | None = None
+        self.voxel_sizes: list[float] | None = None
         self.optimized_range = self.original_shape
         self.sorted_reconstructions_best_first = [0]
         self.nb_reconstructions = len(self.file_path)
@@ -102,7 +102,7 @@ class Analysis(ABC):
         )
 
     @property
-    def get_interplanar_distance(self) -> Optional[float]:
+    def get_interplanar_distance(self) -> float | None:
         """Calculate the interplanar distance in nm."""
         q_bragg = (
             self.get_q_bragg_laboratory_frame
@@ -114,13 +114,13 @@ class Analysis(ABC):
         return float(2 * np.pi / (10 * np.linalg.norm(q_bragg)))
 
     @property
-    def get_normalized_q_bragg_laboratory_frame(self) -> Optional[np.ndarray]:
+    def get_normalized_q_bragg_laboratory_frame(self) -> np.ndarray | None:
         if self.setup.q_laboratory is None:
             return None
         return self.setup.q_laboratory / float(np.linalg.norm(self.setup.q_laboratory))
 
     @property
-    def get_norm_q_bragg(self) -> Optional[float]:
+    def get_norm_q_bragg(self) -> float | None:
         q_bragg = (
             self.get_q_bragg_laboratory_frame
             if self.get_q_bragg_laboratory_frame is not None
@@ -131,7 +131,7 @@ class Analysis(ABC):
         return float(np.linalg.norm(q_bragg))
 
     @property
-    def get_q_bragg_laboratory_frame(self) -> Optional[np.ndarray]:
+    def get_q_bragg_laboratory_frame(self) -> np.ndarray | None:
         return self.setup.q_laboratory
 
     @property
@@ -224,7 +224,7 @@ class Analysis(ABC):
         )
         self.data = pu.center_object(method=method, obj=self.data)
 
-    def crop_pad_data(self, value: Tuple[int, ...]) -> None:
+    def crop_pad_data(self, value: tuple[int, ...]) -> None:
         self.data = util.crop_pad(
             array=self.data,
             output_shape=value,
@@ -247,7 +247,7 @@ class Analysis(ABC):
             self.sorted_reconstructions_best_first = [0]
 
     def find_data_range(
-        self, amplitude_threshold: float = 0.1, plot_margin: Union[int, List[int]] = 10
+        self, amplitude_threshold: float = 0.1, plot_margin: int | list[int] = 10
     ) -> None:
         self.optimized_range = tuple(
             pu.find_datarange(
@@ -329,11 +329,11 @@ class Analysis(ABC):
         )
 
     @abstractmethod
-    def get_q_bragg_crystal_frame(self) -> Optional[np.ndarray]:
+    def get_q_bragg_crystal_frame(self) -> np.ndarray | None:
         """Return the q vector of the Bragg peak in the crystal frame."""
         raise NotImplementedError
 
-    def get_reconstrutions_path(self) -> Tuple[Any, ...]:
+    def get_reconstrutions_path(self) -> tuple[Any, ...]:
         if self.parameters["reconstruction_files"][self.scan_index] is not None:
             file_path = self.parameters["reconstruction_files"][self.scan_index]
             if isinstance(file_path, str):
@@ -359,8 +359,8 @@ class Analysis(ABC):
         return tuple(file_path)
 
     def get_shape_during_phasing(
-        self, user_defined_shape: Optional[List[int]]
-    ) -> Tuple[int, ...]:
+        self, user_defined_shape: list[int] | None
+    ) -> tuple[int, ...]:
         input_shape = (
             user_defined_shape if user_defined_shape is not None else self.data.shape
         )
@@ -403,7 +403,7 @@ class Analysis(ABC):
     def load_reconstruction_data(self, file_index: int) -> np.ndarray:
         return util.load_file(self.file_path[file_index])[0]
 
-    def retrieve_bragg_peak(self) -> Dict[str, Any]:
+    def retrieve_bragg_peak(self) -> dict[str, Any]:
         output = self.load_diffraction_data()
 
         return bu.find_bragg(
@@ -455,7 +455,7 @@ class Analysis(ABC):
         # here the phase is again wrapped in [-pi pi[
         self.data = modulus * np.exp(1j * phase)
 
-    def update_detector_angles(self, bragg_peak_position: List[int]) -> None:
+    def update_detector_angles(self, bragg_peak_position: list[int]) -> None:
         self.setup.correct_detector_angles(bragg_peak_position=bragg_peak_position)
         self.update_parameters(
             {
@@ -464,7 +464,7 @@ class Analysis(ABC):
             }
         )
 
-    def update_parameters(self, dictionary: Dict[str, Any]) -> None:
+    def update_parameters(self, dictionary: dict[str, Any]) -> None:
         self.parameters.update(dictionary)
 
 
@@ -478,7 +478,7 @@ class DetectorFrameLinearization(Analysis):
     an axis of the crystal frame, there is an unknown inplane rotation around it).
     """
 
-    def get_q_bragg_crystal_frame(self) -> Optional[np.ndarray]:
+    def get_q_bragg_crystal_frame(self) -> np.ndarray | None:
         if self.get_q_bragg_laboratory_frame is None:
             return None
         return np.asarray(
@@ -522,12 +522,12 @@ class OrthogonalFrame(Analysis):
     """Analysis workflow for data already in an orthogonal frame."""
 
     @property
-    def q_values(self) -> Optional[List[np.ndarray]]:
+    def q_values(self) -> list[np.ndarray] | None:
         """List of three 1D arrays [qx, qz, qy]."""
         return self._q_values
 
     @q_values.setter
-    def q_values(self, value: Optional[Dict[str, np.ndarray]]) -> None:
+    def q_values(self, value: dict[str, np.ndarray] | None) -> None:
         if value is None:
             self._q_values = None
         else:
@@ -537,7 +537,7 @@ class OrthogonalFrame(Analysis):
     def user_defined_voxel_size(self):
         return self.parameters["fix_voxel"]
 
-    def calculate_voxel_sizes(self) -> List[float]:
+    def calculate_voxel_sizes(self) -> list[float]:
         """Calculate the direct space voxel sizes based on loaded q values."""
         self.q_values = self.load_q_values()
         if self.q_values is None:
@@ -560,7 +560,7 @@ class OrthogonalFrame(Analysis):
         )
         return [dz_real, dy_real, dx_real]
 
-    def get_q_bragg_crystal_frame(self) -> Optional[np.ndarray]:
+    def get_q_bragg_crystal_frame(self) -> np.ndarray | None:
         if (
             self.is_data_in_laboratory_frame
             and self.get_q_bragg_laboratory_frame is not None
@@ -647,7 +647,7 @@ class OrthogonalFrame(Analysis):
                 "q values not provided, the voxel size cannot be calculated"
             )
 
-    def regrid(self, new_voxelsizes: List[float]) -> None:
+    def regrid(self, new_voxelsizes: list[float]) -> None:
         """Regrid the data based on user-defined voxel sizes."""
         self.logger.info(
             f"Direct space pixel size for the interpolation: {new_voxelsizes} (nm)"
@@ -670,8 +670,8 @@ class InterpolatedCrystal:
         phase: np.ndarray,
         strain: np.ndarray,
         planar_distance: float,
-        parameters: Dict[str, Any],
-        voxel_sizes: List[float],
+        parameters: dict[str, Any],
+        voxel_sizes: list[float],
         **kwargs,
     ):
         self.modulus = modulus
@@ -682,8 +682,8 @@ class InterpolatedCrystal:
         self.voxel_sizes = voxel_sizes
         self.logger = kwargs.get("logger", module_logger)
 
-        self.q_bragg_in_saving_frame: Optional[np.ndarray] = None
-        self.estimated_crystal_volume: Optional[int] = None
+        self.q_bragg_in_saving_frame: np.ndarray | None = None
+        self.estimated_crystal_volume: int | None = None
 
     @property
     def norm_of_q(self) -> float:
@@ -799,7 +799,7 @@ class InterpolatedCrystal:
             self.q_bragg_in_saving_frame = self.q_bragg_in_saving_frame * self.norm_of_q
 
     def rotate_crystal(
-        self, axis_to_align: List[float], reference_axis: np.ndarray
+        self, axis_to_align: list[float], reference_axis: np.ndarray
     ) -> None:
         """Rotate the modulus, phase and strain along the reference axis."""
         self.modulus, self.phase, self.strain = util.rotate_crystal(
@@ -909,10 +909,10 @@ class PhaseManipulator:
     def __init__(
         self,
         data: np.ndarray,
-        parameters: Dict[str, Any],
-        original_shape: Tuple[int, ...],
+        parameters: dict[str, Any],
+        original_shape: tuple[int, ...],
         wavelength: float,
-        save_directory: Optional[str] = None,
+        save_directory: str | None = None,
         **kwargs,
     ) -> None:
         self.data = data
@@ -922,8 +922,8 @@ class PhaseManipulator:
         self.wavelength = wavelength
         self.save_directory = save_directory
 
-        self._extent_phase: Optional[float] = None
-        self._phase_ramp: Optional[List[float]] = None
+        self._extent_phase: float | None = None
+        self._phase_ramp: list[float] | None = None
         self.logger = kwargs.get("logger", module_logger)
 
     @property
@@ -943,15 +943,15 @@ class PhaseManipulator:
         return self._phase
 
     @property
-    def phase_ramp(self) -> Optional[List[float]]:
+    def phase_ramp(self) -> list[float] | None:
         return self._phase_ramp
 
     @property
-    def save_directory(self) -> Optional[str]:
+    def save_directory(self) -> str | None:
         return self._save_directory
 
     @save_directory.setter
-    def save_directory(self, val: Optional[str]) -> None:
+    def save_directory(self, val: str | None) -> None:
         if isinstance(val, str) and not val.endswith("/"):
             val += "/"
         self._save_directory = val
@@ -1009,7 +1009,7 @@ class PhaseManipulator:
         )
 
     def calculate_strain(
-        self, planar_distance: float, voxel_sizes: List[float]
+        self, planar_distance: float, voxel_sizes: list[float]
     ) -> InterpolatedCrystal:
         self.logger.info(
             f"Calculation of the strain along {self.parameters['ref_axis_q']}"
@@ -1067,7 +1067,7 @@ class PhaseManipulator:
             cmap=self.parameters["colormap"].cmap,
         )
 
-    def extract_phase_modulus(self) -> Tuple[np.ndarray, np.ndarray]:
+    def extract_phase_modulus(self) -> tuple[np.ndarray, np.ndarray]:
         """Get the phase and the modulus out of the data."""
         return np.angle(self.data), abs(self.data)
 
@@ -1154,7 +1154,7 @@ def define_analysis_type(data_frame: str) -> str:
 
 def create_analysis(
     scan_index: int,
-    parameters: Dict[str, Any],
+    parameters: dict[str, Any],
     setup: Setup,
     **kwargs,
 ) -> Analysis:

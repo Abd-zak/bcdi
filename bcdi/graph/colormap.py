@@ -9,7 +9,8 @@ Implementation of the colormap class.
 New colormaps can be added to the method generate_colormap.
 """
 
-from typing import Literal, Optional, Sequence, Tuple
+from collections.abc import Sequence
+from typing import Literal
 
 import colorcet as cc
 from matplotlib.colors import Colormap, LinearSegmentedColormap, ListedColormap
@@ -18,7 +19,7 @@ import bcdi.utils.format as fmt
 from bcdi.graph.turbo_colormap import turbo_colormap_data
 from bcdi.utils.validation import is_float
 
-data_table: Sequence[Tuple[float, ...]] = (
+data_table: Sequence[tuple[float, ...]] = (
     (0.0, 1.0, 1.0),
     (0.11, 0.0, 0.0),
     (0.36, 0.0, 0.0),
@@ -28,7 +29,7 @@ data_table: Sequence[Tuple[float, ...]] = (
 )
 
 custom_colormap_data: dict[
-    Literal["red", "green", "blue", "alpha"], Sequence[Tuple[float, ...]]
+    Literal["red", "green", "blue", "alpha"], Sequence[tuple[float, ...]]
 ] = {
     "red": data_table,
     "green": data_table,
@@ -50,7 +51,7 @@ class ColormapFactory:
     def __init__(self, bad_color: str = "0.7", colormap: str = "turbo") -> None:
         self.bad_color = bad_color
         self.colormap = colormap
-        self.cmap: Optional[Colormap] = None
+        self.cmap: Colormap | None = None
         self.generate_cmap()
 
     @property

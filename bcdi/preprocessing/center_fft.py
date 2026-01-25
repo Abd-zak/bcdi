@@ -9,7 +9,7 @@
 import logging
 from abc import ABC
 from numbers import Real
-from typing import Any, List, Optional, Tuple, Union
+from typing import Any
 
 import numpy as np
 from scipy.ndimage import center_of_mass
@@ -22,8 +22,8 @@ module_logger = logging.getLogger(__name__)
 
 
 def round_sequence_to_int(
-    sequence: Union[Tuple[Any, ...], List[Any]],
-) -> Tuple[int, ...]:
+    sequence: tuple[Any, ...] | list[Any],
+) -> tuple[int, ...]:
     """Round a sequence of numbers to integers."""
     if not isinstance(sequence, (tuple, list)):
         raise TypeError(f"Expected a list or tuple, got {type(sequence)}")
@@ -146,16 +146,16 @@ class CenterFFT(ABC):
 
     def __init__(
         self,
-        data_shape: Tuple[int, int, int],
-        binning: Tuple[int, int, int],
-        preprocessing_binning: Tuple[int, int, int],
-        roi: Tuple[int, int, int, int],
-        center_position: Tuple[int, ...],
-        max_symmetrical_window: Tuple[int, int, int],
-        bragg_peak: Optional[List[int]],
+        data_shape: tuple[int, int, int],
+        binning: tuple[int, int, int],
+        preprocessing_binning: tuple[int, int, int],
+        roi: tuple[int, int, int, int],
+        center_position: tuple[int, ...],
+        max_symmetrical_window: tuple[int, int, int],
+        bragg_peak: list[int] | None,
         fft_option: str,
-        pad_size: Optional[Tuple[int, int, int]],
-        q_values: Optional[Any] = None,
+        pad_size: tuple[int, int, int] | None,
+        q_values: Any | None = None,
         logger: logging.Logger = module_logger,
     ):
         self.data_shape = data_shape
@@ -174,23 +174,23 @@ class CenterFFT(ABC):
         self.start_stop_indices = (0, data_shape[0], 0, data_shape[1], 0, data_shape[2])
 
     @property
-    def data_shape(self) -> Tuple[int, int, int]:
+    def data_shape(self) -> tuple[int, int, int]:
         """Shape of the target array."""
         return self._data_shape
 
     @data_shape.setter
-    def data_shape(self, value: Tuple[int, int, int]) -> None:
+    def data_shape(self, value: tuple[int, int, int]) -> None:
         if len(value) != 3:
             raise ValueError(f"Only 3D data supported, got {len(value)}D")
         self._data_shape = value
 
     @property
-    def pad_size(self) -> Optional[Tuple[int, int, int]]:
+    def pad_size(self) -> tuple[int, int, int] | None:
         """User defined shape to which the data should be padded."""
         return self._pad_size
 
     @pad_size.setter
-    def pad_size(self, value: Optional[Tuple[int, int, int]]) -> None:
+    def pad_size(self, value: tuple[int, int, int] | None) -> None:
         if isinstance(value, (list, tuple)):
             if len(value) != len(self.data_shape):
                 raise ValueError(
@@ -212,12 +212,12 @@ class CenterFFT(ABC):
         self._pad_size = value
 
     @property
-    def start_stop_indices(self) -> Tuple[int, int, int, int, int, int]:
+    def start_stop_indices(self) -> tuple[int, int, int, int, int, int]:
         """Define the indices defining ranges used when cropping the array."""
         return self._start_stop_indices
 
     @start_stop_indices.setter
-    def start_stop_indices(self, value: Tuple[int, int, int, int, int, int]) -> None:
+    def start_stop_indices(self, value: tuple[int, int, int, int, int, int]) -> None:
         if not isinstance(value, (list, tuple)):
             raise TypeError("expecting a tuple, got " f"{type(value)}")
         if len(value) != 2 * len(self.data_shape):
@@ -242,14 +242,14 @@ class CenterFFT(ABC):
     def center_fft(
         self,
         data: np.ndarray,
-        mask: Optional[np.ndarray],
-        frames_logical: Optional[np.ndarray],
-    ) -> Tuple[
+        mask: np.ndarray | None,
+        frames_logical: np.ndarray | None,
+    ) -> tuple[
         np.ndarray,
-        Optional[np.ndarray],
+        np.ndarray | None,
         np.ndarray,
-        Optional[Any],
-        Optional[np.ndarray],
+        Any | None,
+        np.ndarray | None,
     ]:
         """
         Center/pad arrays and modify accordingly related objects.
@@ -362,14 +362,14 @@ class CenteringFactory:
     def __init__(
         self,
         data: np.ndarray,
-        binning: Tuple[int, int, int],
-        preprocessing_binning: Tuple[int, int, int],
-        roi: Tuple[int, int, int, int],
-        bragg_peak: Optional[List[int]],
+        binning: tuple[int, int, int],
+        preprocessing_binning: tuple[int, int, int],
+        roi: tuple[int, int, int, int],
+        bragg_peak: list[int] | None,
         fft_option: str = "crop_asymmetric_ZYX",
-        pad_size: Optional[Tuple[int, int, int]] = None,
+        pad_size: tuple[int, int, int] | None = None,
         centering_method: str = "max",
-        q_values: Optional[List[np.ndarray]] = None,
+        q_values: list[np.ndarray] | None = None,
         logger: logging.Logger = module_logger,
     ):
         self.data_shape = data.shape
@@ -398,7 +398,7 @@ class CenteringFactory:
             raise ValueError(f"Only 3D data is supported, got {len(value)}")
         self._data_shape = value
 
-    def get_max_symmetrical_box(self, data: np.ndarray) -> Tuple[int, int, int]:
+    def get_max_symmetrical_box(self, data: np.ndarray) -> tuple[int, int, int]:
         """
         Calculate the largest symmetrical box around the center.
 
@@ -428,7 +428,7 @@ class CenteringFactory:
             )
             self.fft_option = "skip"
 
-    def find_center(self, data: np.ndarray, method: str) -> Tuple[int, ...]:
+    def find_center(self, data: np.ndarray, method: str) -> tuple[int, ...]:
         """
         Find the center (ideally the Bragg peak) of the dataset.
 

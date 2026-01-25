@@ -51,7 +51,6 @@ from abc import ABC
 from collections import namedtuple
 from functools import reduce
 from numbers import Number, Real
-from typing import List, Optional, Tuple, Union
 
 import numpy as np
 
@@ -224,7 +223,7 @@ class Diffractometer(ABC):
         )
 
     @property
-    def sample_circles(self) -> List[str]:
+    def sample_circles(self) -> list[str]:
         """
         List of sample circles.
 
@@ -237,7 +236,7 @@ class Diffractometer(ABC):
         return self._sample_circles
 
     @sample_circles.setter
-    def sample_circles(self, value: Union[Tuple[str, ...], List[str]]) -> None:
+    def sample_circles(self, value: tuple[str, ...] | list[str]) -> None:
         valid.valid_container(
             value,
             container_types=(tuple, list),
@@ -253,7 +252,7 @@ class Diffractometer(ABC):
         self._sample_circles = list(value)
 
     @property
-    def sample_offsets(self) -> Union[Tuple[Real, ...], List[Real]]:
+    def sample_offsets(self) -> tuple[Real, ...] | list[Real]:
         """
         List or tuple of sample angular offsets in degrees.
 
@@ -264,7 +263,7 @@ class Diffractometer(ABC):
         return self._sample_offsets
 
     @sample_offsets.setter
-    def sample_offsets(self, value: Union[Tuple[Real, ...], List[Real]]) -> None:
+    def sample_offsets(self, value: tuple[Real, ...] | list[Real]) -> None:
         nb_circles = len(self.__getattribute__(self.valid_names["sample"]))
         if value is None:
             value = (0,) * nb_circles
@@ -304,7 +303,7 @@ class Diffractometer(ABC):
             )
         self.__getattribute__(self.valid_names[stage_name]).insert(index, circle)
 
-    def get_circles(self, stage_name: str) -> List[str]:
+    def get_circles(self, stage_name: str) -> list[str]:
         """
         Return the list of circles for the stage.
 
@@ -400,7 +399,7 @@ class Diffractometer(ABC):
         """Representation string of the Diffractometer instance."""
         return fmt.create_repr(self, Diffractometer)
 
-    def rotation_matrix(self, stage_name: str, angles: List[Real]) -> np.ndarray:
+    def rotation_matrix(self, stage_name: str, angles: list[Real]) -> np.ndarray:
         """
         Calculate a 3D rotation matrix given rotation axes and angles.
 
@@ -472,7 +471,7 @@ class FullDiffractometer(Diffractometer):
         self.detector_circles = self._geometry.detector_circles
 
     @property
-    def detector_circles(self) -> List[str]:
+    def detector_circles(self) -> list[str]:
         """
         List of detector circles.
 
@@ -485,7 +484,7 @@ class FullDiffractometer(Diffractometer):
         return self._detector_circles
 
     @detector_circles.setter
-    def detector_circles(self, value: Union[Tuple[str, ...], List[str]]) -> None:
+    def detector_circles(self, value: tuple[str, ...] | list[str]) -> None:
         valid.valid_container(
             value,
             container_types=(tuple, list),
@@ -527,7 +526,7 @@ class DiffractometerSAXS(Diffractometer):
         self.detector_axes = self._geometry.detector_axes
 
     @property
-    def detector_axes(self) -> List[str]:
+    def detector_axes(self) -> list[str]:
         """
         List of detector axes.
 
@@ -539,7 +538,7 @@ class DiffractometerSAXS(Diffractometer):
         return self._detector_axes
 
     @detector_axes.setter
-    def detector_axes(self, value: Union[Tuple[str, ...], List[str]]) -> None:
+    def detector_axes(self, value: tuple[str, ...] | list[str]) -> None:
         valid.valid_container(
             value,
             container_types=(tuple, list),
@@ -560,8 +559,8 @@ class DiffractometerFactory:
 
     @staticmethod
     def create_diffractometer(
-        name: str, sample_offsets: Optional[Tuple[float, ...]] = None, **kwargs
-    ) -> Union[FullDiffractometer, DiffractometerSAXS]:
+        name: str, sample_offsets: tuple[float, ...] | None = None, **kwargs
+    ) -> FullDiffractometer | DiffractometerSAXS:
         """
         Create a diffractometer instance of the corresponding class.
 

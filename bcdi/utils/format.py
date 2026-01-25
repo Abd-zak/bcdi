@@ -8,7 +8,7 @@
 import json
 import logging
 from inspect import signature
-from typing import Any, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -55,7 +55,7 @@ def create_repr(obj: Any, cls: type) -> str:
     return str(output)
 
 
-def format_value(value: Any) -> Tuple[Any, bool]:
+def format_value(value: Any) -> tuple[Any, bool]:
     """Format the value for a proper representation."""
     quote_mark = True
     if isinstance(value, np.ndarray):
@@ -78,7 +78,7 @@ def format_value(value: Any) -> Tuple[Any, bool]:
     return out, quote_mark
 
 
-def format_repr(value: Optional[Any], quote_mark: bool = True) -> str:
+def format_repr(value: Any | None, quote_mark: bool = True) -> str:
     """
     Format strings for the __repr__ method.
 
@@ -91,7 +91,7 @@ def format_repr(value: Optional[Any], quote_mark: bool = True) -> str:
     return f"{value}, ".replace("\\", "/")
 
 
-def ndarray_to_list(array: np.ndarray) -> List:
+def ndarray_to_list(array: np.ndarray) -> list:
     """
     Convert a numpy ndarray of any dimension to a nested list.
 

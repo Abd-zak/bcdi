@@ -8,7 +8,6 @@ import tempfile
 import unittest
 from functools import reduce
 from pathlib import Path
-from typing import Dict, Optional
 
 import h5py
 import numpy as np
@@ -27,7 +26,7 @@ class TestRun(unittest.TestCase):
     """Large test for the postprocessing script bcdi_strain.py."""
 
     def setUp(self) -> None:
-        self.args: Optional[Dict] = None
+        self.args: dict | None = None
         self.command_line_args = {
             "backend": "Agg",
             "reconstruction_files": str(

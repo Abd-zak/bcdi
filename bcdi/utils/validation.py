@@ -6,7 +6,6 @@
 """Functions related to the validation of input parameters."""
 
 from numbers import Number, Real
-from typing import Optional, Tuple, Union
 
 import numpy as np
 
@@ -431,12 +430,12 @@ def valid_1d_array(
 
 
 def valid_ndarray(
-    arrays: Union[np.ndarray, Tuple[np.ndarray, ...]],
-    ndim: Optional[Union[int, Tuple[int, ...]]] = None,
-    shape: Optional[Tuple[int, ...]] = None,
+    arrays: np.ndarray | tuple[np.ndarray, ...],
+    ndim: int | tuple[int, ...] | None = None,
+    shape: tuple[int, ...] | None = None,
     fix_ndim: bool = True,
     fix_shape: bool = True,
-    name: Optional[str] = None,
+    name: str | None = None,
 ) -> bool:
     """
     Check that arrays have the same shape and the correct number of dimensions.

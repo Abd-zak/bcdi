@@ -15,7 +15,6 @@ import inspect
 import os
 import pickle
 import time
-from typing import Optional
 
 import numpy as np
 import tables
@@ -63,7 +62,7 @@ class DataSet:
         self.directory = directory
         self.filename = filename
         self.end_time = 2
-        self.file: Optional[tables.File] = None
+        self.file: tables.File | None = None
         self.start_time = 1
         self.attlist = []
         self._list2d = []

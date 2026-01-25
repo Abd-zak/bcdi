@@ -13,8 +13,9 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Physics",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "License :: CeCILL-B Free Software License Agreement (CECILL-B)",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "Operating System :: OS Independent",
 ]
 repository = "https://github.com/carnisj/bcdi"
@@ -44,8 +45,11 @@ bcdi_strain = 'scripts.postprocessing.bcdi_strain:main'
 [tool.poetry-version-plugin]
 source = "init"
 
+[tool.ruff]
+target-version = "py310"
+
 [tool.poetry.dependencies]
-python = ">=3.9, <3.12"
+python = ">=3.10,<3.13"
 wheel = "0.42.0"
 xrayutilities = ">=1.7.4"
 vtk = "9.3.0"
@@ -62,11 +66,11 @@ pandas = "2.1.4"
 pillow = "10.3.0"
 pyyaml = "6.0.1"
 scikit-image = "0.22.0"
-scipy = ">=1.11.4,<1.14"
+scipy = ">=1.13,<1.14"
 silx = ">=1.1.2,<3"
 tables = "3.9.2"
 
-# development dependencies
+[tool.poetry.group.dev.dependencies]
 black = "24.3.0"
 coverage = "7.4.0"
 doit = "0.36.0"
@@ -83,19 +87,6 @@ twine = "4.0.2"
 [tool.poetry.group.pyqt.dependencies]
 pyqt5 = "5.15.10"
 
-[tool.poetry.extras]
-dev = [
-    "black",
-    "coverage",
-    "pycodestyle",
-    "pydocstyle",
-    "pyfakefs",
-    "pytest",
-    "ruff",
-    "sphinx",
-    "sphinxcontrib-mermaid",
-    "twine",
-]
 
 [build-system]
 requires = ["poetry-core"]

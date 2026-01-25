@@ -5,8 +5,9 @@
 #         Jerome Carnis, carnis_jerome@yahoo.fr
 
 import unittest
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, Tuple
+from typing import Any
 
 import matplotlib
 
@@ -24,7 +25,7 @@ def has_backend(backend: str) -> bool:
     return True
 
 
-def get_config(workflow) -> Tuple[str, Callable]:
+def get_config(workflow) -> tuple[str, Callable]:
     if workflow == "preprocessing":
         return "bcdi/examples/S11_config_preprocessing.yml", initialize_parameters_bcdi
     if workflow == "postprocessing":
@@ -32,7 +33,7 @@ def get_config(workflow) -> Tuple[str, Callable]:
     raise NotImplementedError(f"workflow {workflow} not implemented")
 
 
-def load_config(workflow: str) -> Tuple[Dict[str, Any], bool]:
+def load_config(workflow: str) -> tuple[dict[str, Any], bool]:
     allowed_workflows = {"preprocessing", "postprocessing"}
     if workflow not in allowed_workflows:
         raise ValueError(

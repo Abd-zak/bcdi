@@ -9,7 +9,6 @@ import gc
 import logging
 from math import pi
 from numbers import Number, Real
-from typing import List, Optional, Tuple, Union
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -584,9 +583,9 @@ def find_bulk(
     amp: np.ndarray,
     support_threshold: float,
     method: str = "threshold",
-    width_z: Optional[int] = None,
-    width_y: Optional[int] = None,
-    width_x: Optional[int] = None,
+    width_z: int | None = None,
+    width_y: int | None = None,
+    width_x: int | None = None,
     debugging: bool = False,
     **kwargs,
 ) -> np.ndarray:
@@ -717,10 +716,10 @@ def find_bulk(
 
 def find_datarange(
     array: np.ndarray,
-    plot_margin: Union[int, List[int]] = 10,
+    plot_margin: int | list[int] = 10,
     amplitude_threshold: float = 0.1,
     keep_size: bool = False,
-) -> List[int]:
+) -> list[int]:
     """
     Find the range where data is larger than a threshold.
 
@@ -755,7 +754,7 @@ def find_datarange(
     support = np.zeros(array.shape)
     support[abs(array) > amplitude_threshold * abs(array).max()] = 1
     non_zero_indices = np.nonzero(support)
-    min_half_width_per_axis: List[int] = []
+    min_half_width_per_axis: list[int] = []
     try:
         for idx, nb_elements in enumerate(array.shape):
             min_half_width_per_axis.append(
@@ -864,7 +863,7 @@ def get_opticalpath(
     support: np.ndarray,
     direction: str,
     k: np.ndarray,
-    voxel_size: Optional[Union[float, Tuple[float, float, float]]] = None,
+    voxel_size: float | tuple[float, float, float] | None = None,
     debugging: bool = False,
     **kwargs,
 ) -> np.ndarray:
@@ -1168,10 +1167,10 @@ def get_strain(
 
 
 def match_data_range_for_interpolation(
-    old_shape: Tuple[int, int, int],
-    old_voxelsizes: Tuple[int, int, int],
-    new_voxelsizes: Tuple[int, int, int],
-) -> Tuple[int, int, int]:
+    old_shape: tuple[int, int, int],
+    old_voxelsizes: tuple[int, int, int],
+    new_voxelsizes: tuple[int, int, int],
+) -> tuple[int, int, int]:
     """
     Find the shape of the array that keeps the data span constant with new voxel sizes.
 
@@ -2070,7 +2069,7 @@ def remove_ramp_2d(
 
 def sort_reconstruction(
     file_path, data_range, amplitude_threshold, sort_method="variance/mean"
-) -> List[int]:
+) -> list[int]:
     """
     Sort out reconstructions based on the metric 'sort_method'.
 
@@ -2193,7 +2192,7 @@ def unwrap(
     seed: int = 0,
     debugging: bool = True,
     **kwargs,
-) -> Tuple[np.ndarray, float]:
+) -> tuple[np.ndarray, float]:
     """
     Unwrap the phase of a complex object.
 

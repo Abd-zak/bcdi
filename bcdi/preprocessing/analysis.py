@@ -11,7 +11,7 @@ import os
 from abc import ABC, abstractmethod
 from operator import mul
 from tkinter import filedialog
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import h5py
 import numpy as np
@@ -43,32 +43,32 @@ class InteractiveMasker:
         self,
         data: np.ndarray,
         mask: np.ndarray,
-        parameters: Dict[str, Any],
-        starting_frame: List[int],
+        parameters: dict[str, Any],
+        starting_frame: list[int],
     ) -> None:
         self.original_data: np.ndarray = data
         self.original_mask: np.ndarray = mask
-        self.parameters: Dict[str, Any] = parameters
-        self.starting_frame: List[int] = starting_frame
+        self.parameters: dict[str, Any] = parameters
+        self.starting_frame: list[int] = starting_frame
 
-        self._data: Optional[np.ndarray] = None
-        self._mask: Optional[np.ndarray] = None
-        self._updated_mask: Optional[np.ndarray] = None
-        self.xy: List[List[int]] = []
+        self._data: np.ndarray | None = None
+        self._mask: np.ndarray | None = None
+        self._updated_mask: np.ndarray | None = None
+        self.xy: list[list[int]] = []
         self.flag_pause: bool = False
-        self.previous_axis: Optional[int] = None
+        self.previous_axis: int | None = None
         self.width: int = 5
         self.max_colorbar: int = 5
-        self.fig_mask: Optional[Figure] = None
-        self.ax0: Optional[Axes] = None
-        self.ax1: Optional[Axes] = None
-        self.ax2: Optional[Axes] = None
-        self.ax3: Optional[Axes] = None
-        self.info_text: Optional[Text] = None
-        self.frame_index: Optional[List[int]] = None
+        self.fig_mask: Figure | None = None
+        self.ax0: Axes | None = None
+        self.ax1: Axes | None = None
+        self.ax2: Axes | None = None
+        self.ax3: Axes | None = None
+        self.info_text: Text | None = None
+        self.frame_index: list[int] | None = None
 
     @property
-    def mask(self) -> Optional[np.ndarray]:
+    def mask(self) -> np.ndarray | None:
         return self._mask
 
     def on_click(self, event: MouseEvent) -> None:
@@ -352,7 +352,7 @@ class Analysis(ABC):
     def __init__(
         self,
         scan_index: int,
-        parameters: Dict[str, Any],
+        parameters: dict[str, Any],
         setup: Setup,
         **kwargs,
     ) -> None:
@@ -370,9 +370,9 @@ class Analysis(ABC):
         self.comment = self.initialize_comment()
         if parameters["normalize_flux"]:
             self.comment.concatenate("norm")
-        self.q_bragg: Optional[np.ndarray] = None
+        self.q_bragg: np.ndarray | None = None
         self.interpolation_needed = False
-        self.metadata: Optional[Dict[str, Any]] = None
+        self.metadata: dict[str, Any] | None = None
         self.pad_width = [0, 0, 0, 0, 0, 0]
         self.is_orthogonal = self.parameters["reload_orthogonal"]
         (
@@ -410,13 +410,13 @@ class Analysis(ABC):
         return not self.parameters["reload_orthogonal"]
 
     @property
-    def planar_distance(self) -> Optional[float]:
+    def planar_distance(self) -> float | None:
         if self.q_norm is not None and self.q_norm != 0:
             return 2 * np.pi / self.q_norm
         return None
 
     @property
-    def q_norm(self) -> Optional[float]:
+    def q_norm(self) -> float | None:
         if self.q_bragg is not None:
             return float(np.linalg.norm(self.q_bragg))
         return None
@@ -426,7 +426,7 @@ class Analysis(ABC):
         return int(self.parameters["scans"][self.scan_index])
 
     @property
-    def starting_frame(self) -> List[int]:
+    def starting_frame(self) -> list[int]:
         return [self.pad_width[0], self.pad_width[2], self.pad_width[4]]
 
     def apply_photon_threshold(self) -> None:
@@ -546,7 +546,7 @@ class Analysis(ABC):
                 f"expected binning = {expected_binning}"
             )
 
-    def contour_data(self, title: str, filename: Optional[str]):
+    def contour_data(self, title: str, filename: str | None):
         if self.data_loader.q_values is None:
             raise ValueError("q_values not defined")
         max_z = self.data.sum(axis=0).max()
@@ -780,7 +780,7 @@ class Analysis(ABC):
             savemat(self.setup.detector.savedir + f"S{self.scan_nb}_qz.mat", {"qz": qz})
             savemat(self.setup.detector.savedir + f"S{self.scan_nb}_qy.mat", {"qy": qy})
 
-    def save_to_vti(self, filename: Optional[str]) -> None:
+    def save_to_vti(self, filename: str | None) -> None:
         if self.data_loader.q_values is None:
             raise ValueError("q_values are undefined.")
         qx, qz, qy = self.data_loader.q_values
@@ -827,19 +827,19 @@ class Analysis(ABC):
         )
         return fig
 
-    def show_mask(self, title: str, filename: Optional[str], **kwargs) -> None:
+    def show_mask(self, title: str, filename: str | None, **kwargs) -> None:
         fig = self.show_array(array=self.mask, title=title, scale="linear", **kwargs)
         if filename is not None:
             fig.savefig(filename)
         plt.close(fig)
 
-    def show_masked_data(self, title: str, filename: Optional[str]):
+    def show_masked_data(self, title: str, filename: str | None):
         fig = self.show_array(array=self.get_masked_data(), title=title, scale="log")
         if filename is not None:
             fig.savefig(filename)
         plt.close(fig)
 
-    def show_masked_data_at_com(self, title: str, filename: Optional[str]):
+    def show_masked_data_at_com(self, title: str, filename: str | None):
         data = self.get_masked_data()
         z0, y0, x0 = center_of_mass(data)
         fig = self.show_array(
@@ -852,7 +852,7 @@ class Analysis(ABC):
             fig.savefig(filename)
         plt.close(fig)
 
-    def show_masked_data_at_max(self, title: str, filename: Optional[str]):
+    def show_masked_data_at_max(self, title: str, filename: str | None):
         data = self.get_masked_data()
         fig = self.show_array(
             array=data,
@@ -866,7 +866,7 @@ class Analysis(ABC):
             fig.savefig(filename)
         plt.close(fig)
 
-    def update_detector_angles(self, bragg_peak_position: List[int]) -> None:
+    def update_detector_angles(self, bragg_peak_position: list[int]) -> None:
         self.setup.correct_detector_angles(bragg_peak_position=bragg_peak_position)
 
     def update_mask(self, mask_file: str) -> None:
@@ -875,7 +875,7 @@ class Analysis(ABC):
         config_mask[np.nonzero(config_mask)] = 1
         self.mask = np.multiply(self.mask, config_mask.astype(self.mask.dtype))
 
-    def update_parameters(self, dictionary: Dict[str, Any]) -> None:
+    def update_parameters(self, dictionary: dict[str, Any]) -> None:
         self.parameters.update(dictionary)
 
     def _create_h5_dataset(self, group, dataset_name: str, data: Any) -> None:
@@ -903,7 +903,7 @@ class LinearizationAnalysis(Analysis):
     def __init__(
         self,
         scan_index: int,
-        parameters: Dict[str, Any],
+        parameters: dict[str, Any],
         setup: Setup,
         **kwargs,
     ) -> None:
@@ -975,7 +975,7 @@ class XrayUtilitiesAnalysis(Analysis):
     def __init__(
         self,
         scan_index: int,
-        parameters: Dict[str, Any],
+        parameters: dict[str, Any],
         setup: Setup,
         **kwargs,
     ) -> None:
@@ -1072,7 +1072,7 @@ def define_analysis_type(
 
 def create_analysis(
     scan_index: int,
-    parameters: Dict[str, Any],
+    parameters: dict[str, Any],
     setup: Setup,
     **kwargs,
 ) -> Analysis:
@@ -1117,24 +1117,24 @@ class PreprocessingLoader(ABC):
     """Base class for loading/reloading a dataset in preprocessing."""
 
     def __init__(
-        self, scan_index: int, parameters: Dict[str, Any], setup: "Setup", **kwargs
+        self, scan_index: int, parameters: dict[str, Any], setup: "Setup", **kwargs
     ) -> None:
         self.scan_index = scan_index
         self.parameters = parameters
         self.setup = setup
         self.logger = kwargs.get("logger", module_logger)
 
-        self.q_values: Optional[List[np.ndarray]] = None
+        self.q_values: list[np.ndarray] | None = None
 
     @property
     def scan_nb(self) -> int:
         return int(self.parameters["scans"][self.scan_index])
 
     @abstractmethod
-    def load_dataset(self) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    def load_dataset(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         raise NotImplementedError
 
-    def reload(self) -> Tuple[np.ndarray, np.ndarray]:
+    def reload(self) -> tuple[np.ndarray, np.ndarray]:
         file_path = filedialog.askopenfilename(
             initialdir=self.setup.detector.scandir,
             title="Select data file",
@@ -1167,7 +1167,7 @@ class PreprocessingLoader(ABC):
 class FirstDataLoading(PreprocessingLoader):
     """Load a dataset for the first time, de facto in the detector frame."""
 
-    def load_dataset(self) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    def load_dataset(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         return bu.load_bcdi_data(
             scan_number=self.scan_nb,
             setup=self.setup,
@@ -1187,14 +1187,14 @@ class ReloadingDetectorFrame(PreprocessingLoader):
     """Reload a dataset which is still in the detector frame."""
 
     def __init__(
-        self, scan_index: int, parameters: Dict[str, Any], setup: "Setup", **kwargs
+        self, scan_index: int, parameters: dict[str, Any], setup: "Setup", **kwargs
     ) -> None:
         super().__init__(
             scan_index=scan_index, parameters=parameters, setup=setup, **kwargs
         )
         self.parameters["normalize_flux"] = "skip"
 
-    def load_dataset(self) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    def load_dataset(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         data, mask = self.reload()
         return bu.reload_bcdi_data(
             data=data,
@@ -1212,7 +1212,7 @@ class ReloadingDetectorFrame(PreprocessingLoader):
 class ReloadingOrthogonalFrame(PreprocessingLoader):
     """Reload a dataset already interpolated in an orthogonal frame."""
 
-    def load_dataset(self) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    def load_dataset(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         data, mask = self.reload()
         q_values = self.load_q_values()
 
@@ -1277,7 +1277,7 @@ class ReloadingOrthogonalFrame(PreprocessingLoader):
                 self.q_values = [qx, qz, qy]
         return data, mask, frames_logical, monitor
 
-    def load_q_values(self) -> Optional[List[np.ndarray]]:
+    def load_q_values(self) -> list[np.ndarray] | None:
         try:
             file_path = filedialog.askopenfilename(
                 initialdir=self.setup.detector.savedir,
@@ -1295,7 +1295,7 @@ class ReloadingOrthogonalFrame(PreprocessingLoader):
 
 
 def create_data_loader(
-    scan_index: int, parameters: Dict[str, Any], setup: "Setup", **kwargs
+    scan_index: int, parameters: dict[str, Any], setup: "Setup", **kwargs
 ) -> PreprocessingLoader:
     """Instantiate a data loading class depending on analysis parameters."""
     if parameters["reload_previous"]:

@@ -9,7 +9,7 @@ import logging
 import os
 from logging import Logger
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 import matplotlib
 import numpy as np
@@ -26,8 +26,8 @@ logger = logging.getLogger(__name__)
 
 
 def process_scan(
-    scan_idx: int, prm: Dict[str, Any]
-) -> Tuple[Path, Path, Optional[Logger]]:
+    scan_idx: int, prm: dict[str, Any]
+) -> tuple[Path, Path, Logger | None]:
     """
     Run the postprocessing defined by the configuration parameters for a single scan.
 

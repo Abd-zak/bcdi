@@ -11,11 +11,12 @@ import logging
 import os
 import shutil
 from collections import OrderedDict
+from collections.abc import Sequence
 from functools import reduce
 from logging import Logger
 from numbers import Integral, Real
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any
 
 import h5py
 import numpy as np
@@ -33,9 +34,9 @@ module_logger = logging.getLogger(__name__)
 
 
 def apply_logical_array(
-    arrays: Union[Real, np.ndarray, Tuple[Union[Real, np.ndarray], ...]],
-    frames_logical: Optional[np.ndarray],
-) -> Union[Real, np.ndarray, Tuple[Union[Real, np.ndarray], ...]]:
+    arrays: Real | np.ndarray | tuple[Real | np.ndarray, ...],
+    frames_logical: np.ndarray | None,
+) -> Real | np.ndarray | tuple[Real | np.ndarray, ...]:
     """
     Apply a logical array to a sequence of arrays.
 
@@ -160,8 +161,8 @@ def bin_data(array, binning, debugging=False, **kwargs):
 
 
 def bin_parameters(
-    binning: int, nb_frames: int, params: List[Any], debugging: bool = True
-) -> List[Any]:
+    binning: int, nb_frames: int, params: list[Any], debugging: bool = True
+) -> list[Any]:
     """
     Bin some parameters.
 
@@ -209,8 +210,8 @@ def bin_parameters(
 
 
 def cast(
-    val: Union[float, List, np.ndarray], target_type: type = float, **kwargs
-) -> Union[float, List, np.ndarray]:
+    val: float | list | np.ndarray, target_type: type = float, **kwargs
+) -> float | list | np.ndarray:
     """
     Cast val to a number or an array of numbers of the target type.
 
@@ -248,7 +249,7 @@ def catch_error(exception):
 
 
 def convert_str_target(
-    value: Any, target: str, conversion_table: Optional[Dict[str, Any]] = None
+    value: Any, target: str, conversion_table: dict[str, Any] | None = None
 ) -> Any:
     """
     Convert strings from value to the desired target.
@@ -616,7 +617,7 @@ def find_crop_center(array_shape, crop_shape, pivot):
     return crop_center
 
 
-def find_file(filename: Optional[str], default_folder: str, **kwargs) -> str:
+def find_file(filename: str | None, default_folder: str, **kwargs) -> str:
     """
     Locate a file.
 
@@ -943,7 +944,7 @@ def gaussian_window(window_shape, sigma=0.3, mu=0.0, voxel_size=None, debugging=
 
 
 def generate_frames_logical(
-    nb_images: int, frames_pattern: Optional[List[int]]
+    nb_images: int, frames_pattern: list[int] | None
 ) -> np.ndarray:
     """
     Generate a logical array allowing ti discrad frames in the dataset.
@@ -1266,9 +1267,7 @@ def load_background(background_file):
     return background
 
 
-def load_file(
-    file_path: str, fieldname: Optional[str] = None
-) -> Tuple[np.ndarray, str]:
+def load_file(file_path: str, fieldname: str | None = None) -> tuple[np.ndarray, str]:
     """
     Load a file.
 
@@ -1380,8 +1379,8 @@ def lorentzian(x_axis, amp, cen, sig):
 
 
 def make_support(
-    arrays: Union[np.ndarray, Sequence[np.ndarray]], support_threshold: float
-) -> Union[np.ndarray, Sequence[np.ndarray]]:
+    arrays: np.ndarray | Sequence[np.ndarray], support_threshold: float
+) -> np.ndarray | Sequence[np.ndarray]:
     """
     Create a support for each provided array, using a threshold on its modulus.
 
@@ -1559,7 +1558,7 @@ def mean_filter(
     return data, nb_pixels, mask
 
 
-def move_log(result: Tuple[Path, Path, Optional[Logger]]):
+def move_log(result: tuple[Path, Path, Logger | None]):
     """
     Move log files to the desired location, after processing a file.
 
@@ -1620,12 +1619,12 @@ def line(x_array, a, b):
 
 
 def pad_from_roi(
-    arrays: Union[np.ndarray, Tuple[np.ndarray, ...]],
-    roi: List[int],
-    binning: Tuple[int, int],
-    pad_value: Union[float, Tuple[float, ...]] = 0.0,
+    arrays: np.ndarray | tuple[np.ndarray, ...],
+    roi: list[int],
+    binning: tuple[int, int],
+    pad_value: float | tuple[float, ...] = 0.0,
     **kwargs,
-) -> Union[np.ndarray, Tuple[np.ndarray, ...]]:
+) -> np.ndarray | tuple[np.ndarray, ...]:
     """
     Pad a 3D stack of frames provided a region of interest.
 
@@ -2321,11 +2320,11 @@ def rotate_crystal(
 
 
 def rotate_vector(
-    vectors: Union[np.ndarray, Tuple[np.ndarray, ...]],
-    axis_to_align: Optional[np.ndarray] = None,
-    reference_axis: Optional[np.ndarray] = None,
-    rotation_matrix: Optional[np.ndarray] = None,
-) -> Union[np.ndarray, Tuple[np.ndarray, ...]]:
+    vectors: np.ndarray | tuple[np.ndarray, ...],
+    axis_to_align: np.ndarray | None = None,
+    reference_axis: np.ndarray | None = None,
+    rotation_matrix: np.ndarray | None = None,
+) -> np.ndarray | tuple[np.ndarray, ...]:
     """
     Rotate vectors.
 
@@ -2561,8 +2560,8 @@ def try_smaller_primes(number, maxprime=13, required_dividers=(4,)):
 
 
 def unpack_array(
-    array: Union[float, List[float], np.ndarray],
-) -> Union[float, np.ndarray]:
+    array: float | list[float] | np.ndarray,
+) -> float | np.ndarray:
     """Unpack an array or Sequence of length 1 into a single element."""
     if isinstance(array, (list, tuple, np.ndarray)) and len(array) == 1:
         return array[0]
@@ -2591,7 +2590,7 @@ def update_frames_logical(
     return frames_logical
 
 
-def upsample(array: Union[np.ndarray, List], factor: int = 2) -> np.ndarray:
+def upsample(array: np.ndarray | list, factor: int = 2) -> np.ndarray:
     """
     Upsample an array.
 

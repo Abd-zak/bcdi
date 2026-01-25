@@ -7,7 +7,7 @@
 
 import logging
 import multiprocessing as mp
-from typing import Any, Dict
+from typing import Any
 
 import numpy as np
 
@@ -19,7 +19,7 @@ from bcdi.utils.parameters import PostprocessingChecker
 logger = logging.getLogger(__name__)
 
 
-def initialize_parameters(parameters: Dict[str, Any]) -> Dict[str, Any]:
+def initialize_parameters(parameters: dict[str, Any]) -> dict[str, Any]:
     """Configure and validate the existing dictionary of parameters."""
     return PostprocessingChecker(
         initial_params=parameters,
@@ -123,7 +123,7 @@ def initialize_parameters(parameters: Dict[str, Any]) -> Dict[str, Any]:
     ).check_config()
 
 
-def run(prm: Dict[str, Any], procedure: str = "strain_computation") -> None:
+def run(prm: dict[str, Any], procedure: str = "strain_computation") -> None:
     """
     Run the postprocessing defined by the configuration parameters.
 

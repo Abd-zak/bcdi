@@ -6,7 +6,6 @@
 
 import logging
 import unittest
-from typing import Tuple
 
 import numpy as np
 
@@ -16,7 +15,7 @@ from tests.config import run_tests
 module_logger = logging.getLogger(__name__)
 
 
-def create_data(shape: Tuple[int, int, int]) -> np.ndarray:
+def create_data(shape: tuple[int, int, int]) -> np.ndarray:
     """Create a fake data where the max is not in the center."""
     if any(val < 3 for val in shape):
         raise ValueError("shape should be >= 3 in all dimensions")

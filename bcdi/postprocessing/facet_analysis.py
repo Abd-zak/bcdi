@@ -11,7 +11,7 @@
 # mypy: ignore-errors
 import logging
 import pathlib
-from typing import Any, Dict, List, Optional, Tuple, Union, no_type_check
+from typing import Any, no_type_check
 
 import h5py
 import ipywidgets as widgets
@@ -61,15 +61,15 @@ class Facets:
         self,
         filename: str,
         pathdir: str = "./",
-        savedir: Optional[str] = None,
+        savedir: str | None = None,
         lattice: float = 3.912,
         **kwargs,
     ) -> None:
         # Create other required parameters with default None value
-        self.nb_facets: Optional[int] = None
-        self.vtk_data: Optional[Dict[str, List[Any]]] = None
-        self.strain_mean_facets: List[np.ndarray] = []
-        self.disp_mean_facets: List[np.ndarray] = []
+        self.nb_facets: int | None = None
+        self.vtk_data: dict[str, list[Any]] | None = None
+        self.strain_mean_facets: list[np.ndarray] = []
+        self.disp_mean_facets: list[np.ndarray] = []
         self.field_data: DataFrame = pd.DataFrame()
         self.u0: np.ndarray = np.empty(3, dtype=float)
         self.v0: np.ndarray = np.empty(3, dtype=float)
@@ -79,12 +79,12 @@ class Facets:
         self.norm_u: np.ndarray = np.empty(3, dtype=float)
         self.norm_v: np.ndarray = np.empty(3, dtype=float)
         self.norm_w: np.ndarray = np.empty(3, dtype=float)
-        self.rotation_matrix: Optional[np.ndarray] = None
-        self.hkl_reference: Optional[Tuple[float, float, float]] = None
+        self.rotation_matrix: np.ndarray | None = None
+        self.hkl_reference: tuple[float, float, float] | None = None
         self.hkls: str = ""
         self.planar_dist = None
         self.ref_normal = None
-        self.theoretical_angles: Optional[Dict[str, float]] = None
+        self.theoretical_angles: dict[str, float] | None = None
         self.logger = kwargs.get("logger", module_logger)
         # Check input parameters
         valid.valid_container(
@@ -449,7 +449,7 @@ class Facets:
     @no_type_check
     def fixed_reference(
         self,
-        hkl_reference: Tuple[float, float, float] = (1, 1, 1),
+        hkl_reference: tuple[float, float, float] = (1, 1, 1),
         plot: bool = True,
     ) -> None:
         """
@@ -608,7 +608,7 @@ class Facets:
         azim: int = 0,
         output: bool = True,
         save: bool = True,
-    ) -> Union[Dict, None]:
+    ) -> dict | None:
         """
         Extract data from one facet.
 
@@ -722,7 +722,7 @@ class Facets:
 
     def view_particle(
         self,
-        facet_id_range: Tuple[int, int],
+        facet_id_range: tuple[int, int],
         elev_axis: str,
         show_edges_corners: bool,
         elev: int = 0,
@@ -893,7 +893,7 @@ class Facets:
     @no_type_check
     def plot_strain(
         self,
-        figsize: Tuple[float, float] = (12, 10),
+        figsize: tuple[float, float] = (12, 10),
         elev: int = 0,
         azim: int = 0,
         save: bool = True,
@@ -1004,7 +1004,7 @@ class Facets:
     @no_type_check
     def plot_displacement(
         self,
-        figsize: Tuple[float, float] = (12, 10),
+        figsize: tuple[float, float] = (12, 10),
         elev: int = 0,
         azim: int = 0,
         save: bool = True,

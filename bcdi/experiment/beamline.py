@@ -15,7 +15,7 @@ API Reference
 import logging
 from math import isclose
 from numbers import Real
-from typing import TYPE_CHECKING, Any, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -733,7 +733,7 @@ class BeamlineBM02(BeamlineGoniometer):
         """
         return "y-"
 
-    def goniometer_values(self, setup: "Setup", **kwargs) -> Tuple[Any, ...]:
+    def goniometer_values(self, setup: "Setup", **kwargs) -> tuple[Any, ...]:
         """
         Retrieve goniometer motor positions for a BCDI rocking scan.
 
@@ -768,7 +768,7 @@ class BeamlineBM02(BeamlineGoniometer):
             scan_number=scan_number,
         )
 
-        grazing: Optional[Tuple[Real, ...]] = None
+        grazing: tuple[Real, ...] | None = None
 
         # define the circles of interest in BCDI
         if setup.rocking_angle == "outofplane":  # th rocking curve
@@ -800,8 +800,8 @@ class BeamlineBM02(BeamlineGoniometer):
         setup: "Setup",
         nb_frames: int,
         scan_number: int,
-        frames_logical: Optional[np.ndarray] = None,
-    ) -> List[Any]:
+        frames_logical: np.ndarray | None = None,
+    ) -> list[Any]:
         """
         Load and crop/pad motor positions depending on the number of frames at BM02.
 

@@ -6,8 +6,6 @@
 
 """Implementation of the turbo colormap."""
 
-from typing import List
-
 turbo_colormap_data = [
     [0.18995, 0.07176, 0.23217],
     [0.19483, 0.08339, 0.26149],
@@ -285,7 +283,7 @@ turbo_colormap_data = [
 # highlight them.
 
 
-def interpolate(colormap: List[List[float]], x: float) -> List[float]:
+def interpolate(colormap: list[list[float]], x: float) -> list[float]:
     """
     Interpolate linearly between the colormap entries.
 
@@ -304,7 +302,7 @@ def interpolate(colormap: List[List[float]], x: float) -> List[float]:
     ]
 
 
-def interpolate_or_clip(colormap: List[List[float]], x: float) -> List[float]:
+def interpolate_or_clip(colormap: list[list[float]], x: float) -> list[float]:
     """
     Interpolate linearly between the colormap entries.
 

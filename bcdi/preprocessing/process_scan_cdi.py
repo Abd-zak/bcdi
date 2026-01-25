@@ -18,7 +18,7 @@ import tkinter as tk
 from logging import Logger
 from pathlib import Path
 from tkinter import filedialog
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import matplotlib
 import matplotlib.pyplot as plt
@@ -37,8 +37,8 @@ logger = logging.getLogger(__name__)
 
 
 def process_scan_cdi(
-    scan_idx: int, prm: Dict[str, Any]
-) -> Tuple[Path, Path, Optional[Logger]]:
+    scan_idx: int, prm: dict[str, Any]
+) -> tuple[Path, Path, Logger | None]:
     """
     Run the CDI preprocessing defined by the configuration parameters for a single scan.
 
@@ -204,7 +204,7 @@ def process_scan_cdi(
         root = tk.Tk()
         root.withdraw()
     plt.ion()
-    min_range: Optional[float] = None
+    min_range: float | None = None
     # used to define the crop size when fit_datarange is True
 
     ####################
@@ -411,7 +411,7 @@ def process_scan_cdi(
             flag_mask = True
             flag_pause = False  # press x to pause for pan/zoom
             previous_axis = None
-            xy: List[List[int]] = []  # list of points for mask
+            xy: list[list[int]] = []  # list of points for mask
 
             fig_mask = plt.figure(figsize=(12, 9))
             ax0 = fig_mask.add_subplot(121)

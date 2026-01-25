@@ -9,7 +9,7 @@ import logging
 import pathlib
 from numbers import Real
 from operator import mul
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -53,8 +53,8 @@ class PeakFinder:
     def __init__(
         self,
         array: np.ndarray,
-        region_of_interest: Optional[List[int]] = None,
-        binning: Optional[List[int]] = None,
+        region_of_interest: list[int] | None = None,
+        binning: list[int] | None = None,
         peak_method: str = "max_com",
         **kwargs,
     ):
@@ -69,23 +69,23 @@ class PeakFinder:
         self.logger: logging.Logger = kwargs.get("logger", module_logger)
 
         self._peaks = self.find_peak(kwargs.get("user_defined_peak"))
-        self._rocking_curve: Optional[np.ndarray] = None
-        self._detector_data_at_peak: Optional[np.ndarray] = self.array[
+        self._rocking_curve: np.ndarray | None = None
+        self._detector_data_at_peak: np.ndarray | None = self.array[
             self._roi_center[0], :, :
         ]
-        self._tilt_values: Optional[np.ndarray] = None
-        self._interp_tilt_values: Optional[np.ndarray] = None
-        self._interp_rocking_curve: Optional[np.ndarray] = None
-        self._interp_fwhm: Optional[float] = None
-        self._tilt_value_at_peak: Optional[float] = None
+        self._tilt_values: np.ndarray | None = None
+        self._interp_tilt_values: np.ndarray | None = None
+        self._interp_rocking_curve: np.ndarray | None = None
+        self._interp_fwhm: float | None = None
+        self._tilt_value_at_peak: float | None = None
 
     @property
-    def binning(self) -> List[int]:
+    def binning(self) -> list[int]:
         """Binning factor of the array pixels, one number per array axis."""
         return self._binning
 
     @binning.setter
-    def binning(self, value: List[int]) -> None:
+    def binning(self, value: list[int]) -> None:
         valid.valid_container(
             value,
             container_types=(tuple, list, np.ndarray),
@@ -97,12 +97,12 @@ class PeakFinder:
         self._binning = value
 
     @property
-    def bragg_peak(self) -> Tuple[int, int, int]:
+    def bragg_peak(self) -> tuple[int, int, int]:
         """Export the retrieved Bragg peak position."""
         return self.peaks[self.peak_method]
 
     @property
-    def metadata(self) -> Dict[str, Any]:
+    def metadata(self) -> dict[str, Any]:
         """Export the retrieved peaks and fitted rocking curve."""
         return {
             "bragg_peak": self.peaks[self.peak_method],
@@ -128,12 +128,12 @@ class PeakFinder:
         self._peak_method = value
 
     @property
-    def peaks(self) -> Dict[str, Tuple[int, int, int]]:
+    def peaks(self) -> dict[str, tuple[int, int, int]]:
         """Position of the detected peaks in the full, unbinned detector frame."""
         return self._peaks
 
     @property
-    def region_of_interest(self) -> List[int]:
+    def region_of_interest(self) -> list[int]:
         """
         Region of interest used when loading the detector images.
 
@@ -142,7 +142,7 @@ class PeakFinder:
         return self._region_of_interest
 
     @region_of_interest.setter
-    def region_of_interest(self, value: List[int]) -> None:
+    def region_of_interest(self, value: list[int]) -> None:
         valid.valid_container(
             value,
             container_types=(tuple, list, np.ndarray),
@@ -154,8 +154,8 @@ class PeakFinder:
         self._region_of_interest = value
 
     def find_peak(
-        self, user_defined_peak: Optional[Tuple[int, int, int]] = None
-    ) -> Dict[str, Tuple[int, int, int]]:
+        self, user_defined_peak: tuple[int, int, int] | None = None
+    ) -> dict[str, tuple[int, int, int]]:
         """
         Find the position of the Bragg peak using three different metrics.
 
@@ -201,16 +201,16 @@ class PeakFinder:
             "max_com": self.get_indices_full_detector(list(position_max_com)),
         }
 
-    def get_indices_cropped_binned_detector(self, position: List[int]) -> List[int]:
+    def get_indices_cropped_binned_detector(self, position: list[int]) -> list[int]:
         """Calculate the position in the cropped, binned detector frame."""
         cropped_position = self._offset(position, frame="region_of_interest")
         return self._bin(list(cropped_position))
 
-    def get_indices_full_detector(self, position: List[int]) -> Tuple[int, int, int]:
+    def get_indices_full_detector(self, position: list[int]) -> tuple[int, int, int]:
         """Calculate the position in the unbinned, full detector frame."""
         return self._offset(self._unbin(position), frame="full_detector")
 
-    def fit_rocking_curve(self, tilt_values: Optional[np.ndarray] = None):
+    def fit_rocking_curve(self, tilt_values: np.ndarray | None = None):
         """
         Calculate and plot the rocking curve, optionally save the figure.
 
@@ -219,7 +219,7 @@ class PeakFinder:
         self._get_rocking_curve()
         self._fit_rocking_curve(tilt_values=tilt_values)
 
-    def plot_peaks(self, savedir: Optional[str] = None) -> None:
+    def plot_peaks(self, savedir: str | None = None) -> None:
         """
         Plot the detected peak position by several methods, optionally save the figure.
 
@@ -277,7 +277,7 @@ class PeakFinder:
         plt.close(fig)
         plt.ioff()
 
-    def plot_rocking_curve(self, savedir: Optional[str] = None) -> None:
+    def plot_rocking_curve(self, savedir: str | None = None) -> None:
         """
         Plot the rocking curve, optionally save the figure.
 
@@ -324,7 +324,7 @@ class PeakFinder:
         plt.close(fig)
 
     @property
-    def _roi_center(self) -> Tuple[int, int, int]:
+    def _roi_center(self) -> tuple[int, int, int]:
         """Position of the Bragg peak in the cropped and binned detector frame."""
         bragg_peak = self.bragg_peak
         return (
@@ -376,7 +376,7 @@ class PeakFinder:
 
         self._rocking_curve = self.array.sum(axis=(1, 2))
 
-    def _offset(self, peak: List[int], frame: str) -> Tuple[int, int, int]:
+    def _offset(self, peak: list[int], frame: str) -> tuple[int, int, int]:
         """
         Calculate the peak position with an offset.
 
@@ -399,11 +399,11 @@ class PeakFinder:
             peak[2] + sign[frame] * self.region_of_interest[2],
         )
 
-    def _bin(self, peak: List[int]) -> List[int]:
+    def _bin(self, peak: list[int]) -> list[int]:
         """Calculate the peak position in the binned detector frame."""
         return [a // b for a, b in zip(peak, self.binning)]
 
-    def _unbin(self, peak: List[int]) -> List[int]:
+    def _unbin(self, peak: list[int]) -> list[int]:
         """Calculate the peak position in the unbinned detector frame."""
         return [a * b for a, b in zip(peak, self.binning)]
 
@@ -495,14 +495,14 @@ def center_fft(
 
 def find_bragg(
     array: np.ndarray,
-    binning: Optional[List[int]] = None,
-    roi: Optional[List[int]] = None,
+    binning: list[int] | None = None,
+    roi: list[int] | None = None,
     peak_method: str = "max_com",
-    tilt_values: Optional[np.ndarray] = None,
-    savedir: Optional[str] = None,
+    tilt_values: np.ndarray | None = None,
+    savedir: str | None = None,
     plot_fit: bool = False,
     **kwargs,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Find the Bragg peak position.
 
@@ -786,7 +786,7 @@ def grid_bcdi_xrayutil(
         scan_number=scan_number,
     )
 
-    maxbins: List[int] = []
+    maxbins: list[int] = []
     for dim in (qx, qy, qz):
         maxstep = max(abs(np.diff(dim, axis=j)).max() for j in range(3))
         maxbins.append(int(abs(dim.max() - dim.min()) / maxstep))
@@ -921,13 +921,13 @@ def load_bcdi_data(
     scan_number: int,
     setup: "Setup",
     bin_during_loading: bool = False,
-    flatfield: Optional[np.ndarray] = None,
-    hotpixels: Optional[np.ndarray] = None,
-    background: Optional[np.ndarray] = None,
+    flatfield: np.ndarray | None = None,
+    hotpixels: np.ndarray | None = None,
+    background: np.ndarray | None = None,
     normalize: str = "skip",
     debugging: bool = False,
     **kwargs,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Load Bragg CDI data, apply optional threshold, normalization and binning.
 
@@ -1047,7 +1047,7 @@ def reload_bcdi_data(
     normalize: bool = False,
     debugging: bool = False,
     **kwargs,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Reload BCDI data, apply optional threshold, normalization and binning.
 

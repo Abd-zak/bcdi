@@ -7,7 +7,7 @@
 
 import logging
 import os
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -45,10 +45,10 @@ class LinecutGenerator:
     def __init__(
         self,
         array: np.ndarray,
-        indices: Optional[List[List[Tuple[int, int]]]] = None,
-        filename: Optional[str] = None,
+        indices: list[list[tuple[int, int]]] | None = None,
+        filename: str | None = None,
         fit_derivative: bool = False,
-        voxel_sizes: Optional[List[float]] = None,
+        voxel_sizes: list[float] | None = None,
         support_threshold: float = 0.25,
         label: str = "linecut",
         **kwargs,
@@ -61,11 +61,11 @@ class LinecutGenerator:
         self.support_threshold = support_threshold
         self.user_label = label
         self.logger: logging.Logger = kwargs.get("logger", module_logger)
-        self.result: Dict[str, Any] = {}
+        self.result: dict[str, Any] = {}
 
         self._current_axis: int = 0
-        self._current_linecut: Optional[np.ndarray] = None
-        self._peaks: Optional[np.ndarray] = None
+        self._current_linecut: np.ndarray | None = None
+        self._peaks: np.ndarray | None = None
 
     @property
     def filename(self):
@@ -346,14 +346,14 @@ class LinecutGenerator:
 
 def fit_linecut(
     array: np.ndarray,
-    indices: Optional[List[List[Tuple[int, int]]]] = None,
+    indices: list[list[tuple[int, int]]] | None = None,
     fit_derivative: bool = False,
     support_threshold: float = 0.25,
-    voxel_sizes: Optional[List[float]] = None,
-    filename: Optional[str] = None,
+    voxel_sizes: list[float] | None = None,
+    filename: str | None = None,
     label: str = "linecut",
     **kwargs,
-) -> Dict:
+) -> dict:
     """
     Perform a linecut on an array and optionally fit its gradient.
 
@@ -394,7 +394,7 @@ def fit_linecut(
 
 def linecut(
     array: np.ndarray,
-    indices: List[Tuple[int, int]],
+    indices: list[tuple[int, int]],
     interp_order: int = 1,
 ) -> np.ndarray:
     """

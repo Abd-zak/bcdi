@@ -14,7 +14,7 @@ import os
 import tkinter as tk
 from logging import Logger
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 import matplotlib
 import matplotlib.pyplot as plt
@@ -28,8 +28,8 @@ logger = logging.getLogger(__name__)
 
 
 def process_scan(
-    scan_idx: int, prm: Dict[str, Any]
-) -> Tuple[Path, Path, Optional[Logger]]:
+    scan_idx: int, prm: dict[str, Any]
+) -> tuple[Path, Path, Logger | None]:
     """
     Run the BCDI preprocessing with the configuration parameters for a single scan.
 

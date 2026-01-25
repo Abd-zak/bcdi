@@ -8,8 +8,8 @@
 
 import logging
 import os
+from collections.abc import Callable
 from functools import wraps
-from typing import Callable, Optional, Union
 
 import bcdi.utils.format as fmt
 import bcdi.utils.validation as valid
@@ -33,13 +33,13 @@ class ContextFile:
     def __init__(
         self,
         filename: str,
-        open_func: Union[type, Callable],
-        scan_number: Optional[int] = None,
+        open_func: type | Callable,
+        scan_number: int | None = None,
         mode: str = "r",
         encoding: str = "utf-8",
-        longname: Optional[str] = None,
-        shortname: Optional[str] = None,
-        directory: Optional[str] = None,
+        longname: str | None = None,
+        shortname: str | None = None,
+        directory: str | None = None,
         **kwargs,
     ):
         self.logger = kwargs.get("logger", module_logger)

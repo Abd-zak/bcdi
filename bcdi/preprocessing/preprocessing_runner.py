@@ -7,7 +7,7 @@
 
 import logging
 import multiprocessing as mp
-from typing import Any, Dict
+from typing import Any
 
 import bcdi.utils.utilities as util
 from bcdi.preprocessing.process_scan import process_scan
@@ -17,7 +17,7 @@ from bcdi.utils.parameters import CDIPreprocessingChecker, PreprocessingChecker
 logger = logging.getLogger(__name__)
 
 
-def initialize_parameters_bcdi(parameters: Dict[str, Any]) -> Dict[str, Any]:
+def initialize_parameters_bcdi(parameters: dict[str, Any]) -> dict[str, Any]:
     """Configure and validate the existing dictionary of parameters for BCDI."""
     return PreprocessingChecker(
         initial_params=parameters,
@@ -96,7 +96,7 @@ def initialize_parameters_bcdi(parameters: Dict[str, Any]) -> Dict[str, Any]:
     ).check_config()
 
 
-def initialize_parameters_cdi(parameters: Dict[str, Any]) -> Dict[str, Any]:
+def initialize_parameters_cdi(parameters: dict[str, Any]) -> dict[str, Any]:
     """Configure and validate the existing dictionary of parameters for CDI."""
     return CDIPreprocessingChecker(
         initial_params=parameters,
@@ -166,7 +166,7 @@ def initialize_parameters_cdi(parameters: Dict[str, Any]) -> Dict[str, Any]:
     ).check_config()
 
 
-def run(prm: Dict[str, Any]) -> None:
+def run(prm: dict[str, Any]) -> None:
     """
     Run the preprocessing.
 

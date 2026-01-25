@@ -10,7 +10,6 @@ import pathlib
 import sys
 from numbers import Real
 from operator import itemgetter
-from typing import Optional
 
 import matplotlib as mpl
 import matplotlib.colors as colors
@@ -1419,7 +1418,7 @@ def multislices_plot(
     is_orthogonal=False,
     reciprocal_space=False,
     ipynb_layout=False,
-    save_as: Optional[str] = None,
+    save_as: str | None = None,
     **kwargs,
 ):
     """

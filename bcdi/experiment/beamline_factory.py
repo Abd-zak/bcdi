@@ -50,7 +50,7 @@ API Reference
 import logging
 from abc import ABC, abstractmethod
 from numbers import Real
-from typing import TYPE_CHECKING, Any, List, Optional, Tuple, Union
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import xrayutilities as xu
@@ -102,7 +102,7 @@ class Beamline(ABC):
             sample_offsets=self.diffractometer.sample_offsets,
             **kwargs,
         )
-        self.sample_angles: Optional[Tuple[Union[float, List, np.ndarray]]] = None
+        self.sample_angles: tuple[float | list | np.ndarray] | None = None
 
     @property
     @abstractmethod
@@ -309,7 +309,7 @@ class Beamline(ABC):
         setup: "Setup",
         nb_frames: int,
         scan_number: int,
-        frames_logical: Optional[np.ndarray] = None,
+        frames_logical: np.ndarray | None = None,
     ) -> Any:
         """
         Load and crop/pad motor positions depending on the current number of frames.
@@ -412,7 +412,7 @@ class BeamlineGoniometer(Beamline):
 
     def __init__(self, name, **kwargs):
         super().__init__(name, **kwargs)
-        self.detector_angles: Optional[Tuple[Union[float, List, np.ndarray]]] = None
+        self.detector_angles: tuple[float | list | np.ndarray] | None = None
 
     @property
     def detector_angles(self):

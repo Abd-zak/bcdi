@@ -17,7 +17,7 @@ import os
 import pathlib
 from abc import ABC, abstractmethod
 from numbers import Number, Real
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any
 
 import colorcet as cc
 import matplotlib
@@ -63,19 +63,19 @@ class ConfigChecker(ABC):
 
     def __init__(
         self,
-        initial_params: Dict[str, Any],
-        default_values: Optional[Dict[str, Any]] = None,
-        match_length_params: Tuple = (),
-        required_params: Tuple = (),
+        initial_params: dict[str, Any],
+        default_values: dict[str, Any] | None = None,
+        match_length_params: tuple = (),
+        required_params: tuple = (),
     ) -> None:
         self.initial_params = initial_params
         self.default_values = default_values
         self.match_length_params = match_length_params
         self.required_params = required_params
         self._checked_params = copy.deepcopy(self.initial_params)
-        self._nb_scans: Optional[int] = None
+        self._nb_scans: int | None = None
 
-    def check_config(self) -> Dict[str, Any]:
+    def check_config(self) -> dict[str, Any]:
         """Check if the provided config is consistent."""
         if self._checked_params.get("scans") is None:
             raise ValueError("no scan provided")
@@ -103,7 +103,7 @@ class ConfigChecker(ABC):
             if val is not None:
                 pathlib.Path(val).mkdir(parents=True, exist_ok=True)
 
-    def _create_roi(self) -> Optional[List[int]]:
+    def _create_roi(self) -> list[int] | None:
         """
         Load "roi_detector" from the dictionary of parameters and update it.
 
@@ -387,7 +387,7 @@ class PreprocessingChecker(ConfigChecker):
 class PostprocessingChecker(ConfigChecker):
     """Configure postprocessing-dependent parameters."""
 
-    def check_config(self) -> Dict[str, Any]:
+    def check_config(self) -> dict[str, Any]:
         """Check if the provided config is consistent."""
         super().check_config()
         if (
@@ -438,7 +438,7 @@ class PostprocessingChecker(ConfigChecker):
         self._checked_params["roi_detector"] = self._create_roi()
 
 
-def valid_param(key: str, value: Any) -> Tuple[Any, bool]:
+def valid_param(key: str, value: Any) -> tuple[Any, bool]:
     """
     Validate a key value pair corresponding to an input parameter.
 
@@ -450,7 +450,7 @@ def valid_param(key: str, value: Any) -> Tuple[Any, bool]:
      is valid, False otherwise.
     """
     is_valid = True
-    allowed: Optional[Set] = None
+    allowed: set | None = None
 
     # convert 'None' to None
     value = util.convert_str_target(value, target="none")

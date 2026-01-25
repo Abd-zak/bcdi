@@ -18,7 +18,6 @@ from logging import (
     StreamHandler,
     basicConfig,
 )
-from typing import Optional
 
 FILE_FORMATTER = Formatter(
     "\n%(asctime)s-%(levelname)s-%(name)s.%(funcName)s:\n%(message)s",
@@ -80,7 +79,7 @@ class ColorLogFormatter(Formatter):
 
 
 def configure_logging(
-    path: Optional[str] = None, console_level: int = INFO, file_level: int = DEBUG
+    path: str | None = None, console_level: int = INFO, file_level: int = DEBUG
 ) -> None:
     """
     Create handlers and configure logging.

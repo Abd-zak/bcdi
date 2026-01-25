@@ -17,7 +17,7 @@ import logging
 import multiprocessing as mp
 import time
 from numbers import Integral, Real
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 import numpy as np
 from scipy.interpolate import RegularGridInterpolator, griddata
@@ -35,8 +35,8 @@ module_logger = logging.getLogger(__name__)
 
 
 def get_mean_tilt(
-    angles: Optional[Union[float, int, np.ndarray, List[Union[float, int]]]],
-) -> Optional[float]:
+    angles: float | int | np.ndarray | list[float | int] | None,
+) -> float | None:
     """
     Calculate the mean tilt depending on the array of incident angles.
 
@@ -80,7 +80,7 @@ class Setup:
 
     def __init__(
         self,
-        parameters: Dict[str, Any],
+        parameters: dict[str, Any],
         scan_index: int = 0,
         **kwargs,
     ):
@@ -143,10 +143,10 @@ class Setup:
         self.is_series = self.parameters.get("is_series", False)  # boolean
 
         # initialize other attributes
-        self.logfile: Optional[ContextFile] = None
-        self.detector_position: Optional[Tuple[Real, Real, Real]] = None
-        self.tilt_angles: Optional[np.ndarray] = None
-        self.frames_logical: Optional[np.ndarray] = None
+        self.logfile: ContextFile | None = None
+        self.detector_position: tuple[Real, Real, Real] | None = None
+        self.tilt_angles: np.ndarray | None = None
+        self.frames_logical: np.ndarray | None = None
 
         # initialize the paths and the logfile
         self.initialize_analysis()
@@ -200,7 +200,7 @@ class Setup:
         return self._beam_direction
 
     @beam_direction.setter
-    def beam_direction(self, value: List[float]) -> None:
+    def beam_direction(self, value: list[float]) -> None:
         valid.valid_container(
             value,
             container_types=(tuple, list, np.ndarray),
@@ -506,7 +506,7 @@ class Setup:
         self._filtered_data = value
 
     @property
-    def frames_logical(self) -> Optional[np.ndarray]:
+    def frames_logical(self) -> np.ndarray | None:
         """
         Specify invalid frames using a logical array.
 
@@ -517,7 +517,7 @@ class Setup:
         return self._frames_logical
 
     @frames_logical.setter
-    def frames_logical(self, value: Optional[np.ndarray]) -> None:
+    def frames_logical(self, value: np.ndarray | None) -> None:
         valid.valid_1d_array(
             value,
             allowed_types=Integral,
@@ -661,7 +661,7 @@ class Setup:
         }
 
     @property
-    def q_laboratory(self) -> Optional[np.ndarray]:
+    def q_laboratory(self) -> np.ndarray | None:
         """
         Calculate the diffusion vector in the laboratory frame.
 
@@ -709,13 +709,13 @@ class Setup:
         return self._tilt_angle
 
     @tilt_angle.setter
-    def tilt_angle(self, value: Union[float, int]) -> None:
+    def tilt_angle(self, value: float | int) -> None:
         if not isinstance(value, (float, int)) and value is not None:
             raise TypeError("tilt_angle should be a number in degrees")
         self._tilt_angle = value
 
     @property
-    def wavelength(self) -> Optional[float]:
+    def wavelength(self) -> float | None:
         """Wavelength in meters."""
         if isinstance(self.energy, Real):
             return 12.398 * 1e-7 / float(self.energy)  # in m
@@ -803,12 +803,12 @@ class Setup:
 
     def check_setup(
         self,
-        grazing_angle: Optional[Tuple[Real, ...]],
+        grazing_angle: tuple[Real, ...] | None,
         inplane_angle: Real,
-        outofplane_angle: Union[Real, np.ndarray],
+        outofplane_angle: Real | np.ndarray,
         tilt_angle: np.ndarray,
         detector_distance: Real,
-        energy: Union[Real, np.ndarray],
+        energy: Real | np.ndarray,
     ) -> None:
         """
         Check if the required parameters are correctly defined.
@@ -855,8 +855,8 @@ class Setup:
 
     def check_setup_cdi(
         self,
-        grazing_angle: Optional[Tuple[Real, ...]],
-        detector_position: Tuple[Real, Real, Real],
+        grazing_angle: tuple[Real, ...] | None,
+        detector_position: tuple[Real, Real, Real],
         tilt_angle: np.ndarray,
         detector_distance: Real,
         energy: Real,
@@ -906,7 +906,7 @@ class Setup:
 
     def correct_detector_angles(
         self,
-        bragg_peak_position: Optional[List[int]],
+        bragg_peak_position: list[int] | None,
         verbose: bool = True,
     ) -> None:
         """
@@ -994,7 +994,7 @@ class Setup:
                 f"outofplane {self.outofplane_angle:.2f} deg"
             )
 
-    def correct_direct_beam(self) -> Optional[Tuple[Real, ...]]:
+    def correct_direct_beam(self) -> tuple[Real, ...] | None:
         """
         Calculate the direct beam position in pixels at zero detector angles.
 
@@ -1330,7 +1330,7 @@ class Setup:
             offseted_direct_beam_x,
         )
 
-    def get_detector_offset(self) -> Tuple[float, float]:
+    def get_detector_offset(self) -> tuple[float, float]:
         """
         Calculate the offset in pixels in the detector frame.
 
@@ -1371,8 +1371,8 @@ class Setup:
         return delta_pixel_y, delta_pixel_x
 
     def get_offseted_beam(
-        self, detector_offsets: Tuple[float, float] = (0, 0)
-    ) -> Tuple[int, int]:
+        self, detector_offsets: tuple[float, float] = (0, 0)
+    ) -> tuple[int, int]:
         """
         Calculate the position of the direct beam compared to the origin of the frame.
 
@@ -1804,18 +1804,18 @@ class Setup:
 
     def ortho_directspace(
         self,
-        arrays: Union[np.ndarray, Tuple[np.ndarray, ...]],
+        arrays: np.ndarray | tuple[np.ndarray, ...],
         q_bragg: np.ndarray,
-        initial_shape: Optional[Tuple[int, int, int]] = None,
-        voxel_size: Optional[Tuple[float, float, float]] = None,
-        fill_value: Tuple[float, ...] = (0,),
-        reference_axis: Union[np.ndarray, Tuple[int, int, int]] = (0, 1, 0),
+        initial_shape: tuple[int, int, int] | None = None,
+        voxel_size: tuple[float, float, float] | None = None,
+        fill_value: tuple[float, ...] = (0,),
+        reference_axis: np.ndarray | tuple[int, int, int] = (0, 1, 0),
         verbose: bool = True,
         debugging: bool = False,
         **kwargs,
-    ) -> Tuple[
-        Union[np.ndarray, List[np.ndarray]],
-        Tuple[float, float, float],
+    ) -> tuple[
+        np.ndarray | list[np.ndarray],
+        tuple[float, float, float],
         np.ndarray,
     ]:
         """
@@ -1889,16 +1889,16 @@ class Setup:
 
     def ortho_directspace_labframe(
         self,
-        arrays: Union[np.ndarray, Tuple[np.ndarray, ...]],
-        initial_shape: Optional[Tuple[int, int, int]] = None,
-        voxel_size: Optional[Tuple[float, float, float]] = None,
-        fill_value: Tuple[float, ...] = (0,),
+        arrays: np.ndarray | tuple[np.ndarray, ...],
+        initial_shape: tuple[int, int, int] | None = None,
+        voxel_size: tuple[float, float, float] | None = None,
+        fill_value: tuple[float, ...] = (0,),
         verbose: bool = True,
         debugging: bool = False,
         **kwargs,
-    ) -> Tuple[
-        Union[np.ndarray, List[np.ndarray]],
-        Tuple[float, float, float],
+    ) -> tuple[
+        np.ndarray | list[np.ndarray],
+        tuple[float, float, float],
         np.ndarray,
     ]:
         """
@@ -1965,11 +1965,11 @@ class Setup:
 
     def get_transfer_matrix_labframe(
         self,
-        current_shape: Tuple[int, int, int],
-        initial_shape: Optional[Tuple[int, int, int]] = None,
-        voxel_size: Optional[Tuple[float, float, float]] = None,
+        current_shape: tuple[int, int, int],
+        initial_shape: tuple[int, int, int] | None = None,
+        voxel_size: tuple[float, float, float] | None = None,
         verbose: bool = True,
-    ) -> Tuple[np.ndarray, Tuple[float, float, float]]:
+    ) -> tuple[np.ndarray, tuple[float, float, float]]:
         """
         Calculate the transformation matrix in direct space, in the laboratory frame.
 
@@ -2083,13 +2083,13 @@ class Setup:
 
     def get_transfer_matrix_crystal_frame(
         self,
-        current_shape: Tuple[int, int, int],
+        current_shape: tuple[int, int, int],
         q_bragg: np.ndarray,
-        reference_axis: Union[np.ndarray, Tuple[int, int, int]] = (0, 1, 0),
-        initial_shape: Optional[Tuple[int, int, int]] = None,
-        voxel_size: Optional[Tuple[float, float, float]] = None,
+        reference_axis: np.ndarray | tuple[int, int, int] = (0, 1, 0),
+        initial_shape: tuple[int, int, int] | None = None,
+        voxel_size: tuple[float, float, float] | None = None,
         verbose: bool = True,
-    ) -> Tuple[np.ndarray, Tuple[float, float, float]]:
+    ) -> tuple[np.ndarray, tuple[float, float, float]]:
         """
         Calculate the transformation matrix in direct space, in crystal frame.
 
@@ -2158,17 +2158,17 @@ class Setup:
 
     def interpolate_direct_space(
         self,
-        arrays: Union[np.ndarray, Tuple[np.ndarray, ...]],
-        current_shape: Tuple[int, ...],
+        arrays: np.ndarray | tuple[np.ndarray, ...],
+        current_shape: tuple[int, ...],
         transfer_matrix: np.ndarray,
-        voxel_size: Tuple[float, float, float],
-        fill_value: Tuple[float, ...],
+        voxel_size: tuple[float, float, float],
+        fill_value: tuple[float, ...],
         verbose: bool,
-        debugging: Union[bool, Tuple[bool, ...]],
+        debugging: bool | tuple[bool, ...],
         **kwargs,
-    ) -> Tuple[
-        Union[np.ndarray, List[np.ndarray]],
-        Tuple[float, float, float],
+    ) -> tuple[
+        np.ndarray | list[np.ndarray],
+        tuple[float, float, float],
         np.ndarray,
     ]:
         """
@@ -3100,7 +3100,7 @@ class Setup:
         )
 
         # calculate the number of voxels needed to accomodate the gridded data
-        maxbins: List[int] = []
+        maxbins: list[int] = []
         for dim in (old_qx, old_qz, old_qy):
             maxstep = max(abs(np.diff(dim, axis=j)).max() for j in range(3))
             maxbins.append(int(abs(dim.max() - dim.min()) / maxstep))
