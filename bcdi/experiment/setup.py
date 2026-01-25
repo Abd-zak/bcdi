@@ -11,6 +11,7 @@ You can think of it as the public interface for the Beamline and Diffractometer 
 classes. A script would call a method from Setup, which would then retrieve the required
 beamline-dependent information from the child classes.
 """
+
 import datetime
 import logging
 import multiprocessing as mp
@@ -34,7 +35,7 @@ module_logger = logging.getLogger(__name__)
 
 
 def get_mean_tilt(
-    angles: Optional[Union[float, int, np.ndarray, List[Union[float, int]]]]
+    angles: Optional[Union[float, int, np.ndarray, List[Union[float, int]]]],
 ) -> Optional[float]:
     """
     Calculate the mean tilt depending on the array of incident angles.

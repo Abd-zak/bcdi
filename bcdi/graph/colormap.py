@@ -8,6 +8,7 @@ Implementation of the colormap class.
 
 New colormaps can be added to the method generate_colormap.
 """
+
 from typing import Literal, Optional, Sequence, Tuple
 
 import colorcet as cc

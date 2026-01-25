@@ -6,6 +6,7 @@
 #         Clement Atlan, c.atlan@outlook.com
 
 """Workflow for BCDI data orthogonalization of a single scan, after phase retrieval."""
+
 import logging
 from datetime import datetime
 from logging import Logger

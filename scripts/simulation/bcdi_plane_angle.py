@@ -58,7 +58,7 @@ if use_directlattice:
     )
 basis = simu.triclinic_to_basis(alpha_r, beta_r, gamma_r, b1, b2, b3)
 volume = basis[0].dot(np.cross(basis[1], basis[2]))
-print(f"Volume of the reciprocal unit cell: {volume:.6f} nm\u207B\u00B3")
+print(f"Volume of the reciprocal unit cell: {volume:.6f} nm\u207b\u00b3")
 ##############################################################
 # calculate the angle between reference_plane and test_plane #
 ##############################################################

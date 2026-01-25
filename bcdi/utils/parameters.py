@@ -10,6 +10,7 @@ Validation of configuration parameters.
 The validation is performed only on the expected parameters. Other parameters are simply
 discarded.
 """
+
 import copy
 import logging
 import os

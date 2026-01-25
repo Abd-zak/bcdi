@@ -2561,7 +2561,7 @@ def try_smaller_primes(number, maxprime=13, required_dividers=(4,)):
 
 
 def unpack_array(
-    array: Union[float, List[float], np.ndarray]
+    array: Union[float, List[float], np.ndarray],
 ) -> Union[float, np.ndarray]:
     """Unpack an array or Sequence of length 1 into a single element."""
     if isinstance(array, (list, tuple, np.ndarray)) and len(array) == 1:

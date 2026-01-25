@@ -668,9 +668,9 @@ def reciprocal_lattice(
     volume = v1.dot(np.cross(v2, v3))
     if verbose:
         if input_lattice == "direct":
-            print(f"Volume of the direct space unit cell: {volume:.6f} nm\u00B3")
+            print(f"Volume of the direct space unit cell: {volume:.6f} nm\u00b3")
         elif input_lattice == "reciprocal":
-            print(f"Volume of the reciprocal unit cell: {volume:.6f} nm\u207B\u00B3")
+            print(f"Volume of the reciprocal unit cell: {volume:.6f} nm\u207b\u00b3")
         else:
             raise ValueError("Unexpected value for input_lattice parameter")
     w1 = 2 * np.pi / volume * np.cross(v2, v3)

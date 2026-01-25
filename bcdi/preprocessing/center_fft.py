@@ -22,7 +22,7 @@ module_logger = logging.getLogger(__name__)
 
 
 def round_sequence_to_int(
-    sequence: Union[Tuple[Any, ...], List[Any]]
+    sequence: Union[Tuple[Any, ...], List[Any]],
 ) -> Tuple[int, ...]:
     """Round a sequence of numbers to integers."""
     if not isinstance(sequence, (tuple, list)):
