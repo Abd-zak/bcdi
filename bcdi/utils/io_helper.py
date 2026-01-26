@@ -11,7 +11,6 @@ import os
 from collections.abc import Callable
 from functools import wraps
 
-import bcdi.utils.format as fmt
 import bcdi.utils.validation as valid
 
 module_logger = logging.getLogger(__name__)
@@ -141,15 +140,22 @@ class ContextFile:
             and self.open_func.__name__ == "SpecFile"
         ):
             self.file = self.open_func(self.filename)
-        elif self.open_func.__module__ == "io" and self.open_func.__name__ == "open":
+
+        # built-in open can be io.open, _io.open,
+        # or builtins.open depending on Python/version
+        elif getattr(self.open_func, "__name__", None) == "open" and getattr(
+            self.open_func, "__module__", None
+        ) in {"io", "_io", "builtins"}:
             self.file = self.open_func(
                 self.filename, mode=self.mode, encoding=self.encoding
             )
+
         elif (
             self.open_func.__module__ == "h5py._hl.files"
             and self.open_func.__name__ == "File"
         ):
             self.file = self.open_func(self.filename, mode=self.mode)
+
         elif (
             "nxsReady" in self.open_func.__module__
             and self.open_func.__name__ == "DataSet"
@@ -160,6 +166,7 @@ class ContextFile:
                 alias_dict=self.filename,
                 scan="SBS",
             )
+
         elif (
             "ReadNxs3" in self.open_func.__module__
             and self.open_func.__name__ == "DataSet"
@@ -171,6 +178,7 @@ class ContextFile:
             )
         else:
             raise NotImplementedError(f"open function {self.open_func} not supported")
+
         return self.file
 
     def __exit__(self, exc_type, exc_val, exc_tb):
@@ -189,7 +197,26 @@ class ContextFile:
 
     def __repr__(self):
         """Representation string of the ContextFile instance."""
-        return fmt.create_repr(obj=self, cls=ContextFile)
+        # make eval(repr(x)) work in tests without requiring `_io` import
+        if getattr(self.open_func, "__name__", None) == "open" and getattr(
+            self.open_func, "__module__", None
+        ) in {"io", "_io", "builtins"}:
+            open_func_repr = "open"
+        else:
+            open_func_repr = f"{self.open_func.__module__}.{self.open_func.__name__}"
+
+        return (
+            "ContextFile("
+            f"filename={self.filename!r}, "
+            f"open_func={open_func_repr}, "
+            f"scan_number={self.scan_number!r}, "
+            f"mode={self.mode!r}, "
+            f"encoding={self.encoding!r}, "
+            f"longname={self.longname!r}, "
+            f"shortname={self.shortname!r}, "
+            f"directory={self.directory!r}"
+            ")"
+        )
 
 
 def safeload(func: Callable) -> Callable:
